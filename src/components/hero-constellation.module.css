@@ -1,0 +1,65 @@
+.constellation {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 28rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.constellation::before {
+  position: absolute;
+  inset: 5%;
+  background: radial-gradient(ellipse closest-side at 56% 49%, rgb(245 200 122 / 9%), transparent);
+  content: "";
+}
+
+.connection,
+.point {
+  position: absolute;
+}
+
+.connection {
+  height: 1px;
+  background: #806946;
+  opacity: 0.55;
+  transform-origin: left center;
+}
+
+.point {
+  width: 0.37rem;
+  height: 0.37rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #c0a67a;
+}
+
+.point[data-node="anchor"],
+.point[data-node="junction"] {
+  width: 0.58rem;
+  height: 0.58rem;
+  background: var(--accent-metal);
+  box-shadow: 0 0 1rem rgb(245 200 122 / 32%);
+}
+
+.point[data-node="anchor"]::before,
+.point[data-node="anchor"]::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2rem;
+  height: 2rem;
+  translate: -50% -50%;
+  border: 1px solid rgb(245 200 122 / 27%);
+  border-radius: 50%;
+  content: "";
+}
+
+.point[data-node="anchor"]::after {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-color: rgb(245 200 122 / 13%);
+}
+
+@media (max-width: 760px) {
+  .constellation { width: min(100%, 17.5rem); }
+}
