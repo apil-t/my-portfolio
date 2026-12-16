@@ -13,7 +13,7 @@ export function About() {
           </Entrance>
           <p className="about-lead">I like working where the model meets the device.</p>
           <p className="about-copy">
-            I treat latency, memory, and thermals as design constraints from the start. That means paying attention to the full path from a screen or camera frame to the action a person is waiting for.
+            I treat latency, memory, and thermals as design constraints from the start. I measure the full path from a user request or screen frame to the action a person is waiting for.
           </p>
           <div className="education">
             <GraduationCap aria-hidden="true" size={22} />
@@ -27,12 +27,14 @@ export function About() {
         <div className="research">
           <h3><BookOpen aria-hidden="true" size={20} /> Research</h3>
           <ul>
-            <li>
-              <a className="research-link" href={research.published.url}>
-                {research.published.title} <ArrowUpRight aria-hidden="true" size={16} />
-              </a>
-              <p>{research.published.venue} · Published</p>
-            </li>
+            {research.published.map((item) => (
+              <li key={item.url}>
+                <a className="research-link" href={item.url}>
+                  {item.title} <ArrowUpRight aria-hidden="true" size={16} />
+                </a>
+                <p>{item.venue} · Published</p>
+              </li>
+            ))}
             {research.submissions.map((item) => (
               <li key={item.title}>
                 <p className="research-title">{item.title}</p>

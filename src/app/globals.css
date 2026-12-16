@@ -455,6 +455,14 @@ main:focus { outline: none; }
   background: radial-gradient(circle, var(--diagram-edge) 0.65px, transparent 0.95px) 0 0 / 12px 12px, var(--diagram-base);
 }
 
+.diagram-pac-glance {
+  --diagram-ink: #c0dfd8;
+  --diagram-edge: #526962;
+  --diagram-fill: #2f443e;
+  --diagram-base: #202e2a;
+}
+
+.diagram-screen-action-model,
 .diagram-live-translation {
   --diagram-ink: #c7cefb;
   --diagram-edge: #585d80;
@@ -528,7 +536,7 @@ main:focus { outline: none; }
   display: grid;
   position: relative;
   flex: 1;
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr;
   gap: 1.2rem;
   padding: clamp(1.2rem, 3vw, 2rem);
 }

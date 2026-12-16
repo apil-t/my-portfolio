@@ -20,9 +20,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Apil Thapa | On-device ML & Android Systems",
+  title: "Apil Thapa | Agentic AI, On-device ML & Android",
   description:
-    "Apil Thapa is a Senior Software Engineer at Samsung R&D Bengaluru building on-device machine learning, Android systems, and real-time computer vision.",
+    "Apil Thapa is a Senior Software Engineer at Samsung R&D Bengaluru building agentic AI harnesses, on-device machine learning, and Android systems.",
   authors: [{ name: person.name }],
 };
 

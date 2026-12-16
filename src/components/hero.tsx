@@ -15,9 +15,9 @@ const titleMotion = {
 const buttonSpring = { stiffness: 180, damping: 24, mass: 1.1 };
 const [firstName, ...lastName] = person.name.split(" ");
 const featuredLinks = [
-  { label: "UI analysis", href: "#ui-understanding" },
-  { label: "Translation", href: "#live-translation" },
-  { label: "Mobile performance", href: "#gaming-optimization" },
+  { label: "Bixby", href: "#bixby-intent" },
+  { label: "Agent harness", href: "#pac-glance" },
+  { label: "UI automation", href: "#screen-action-model" },
 ];
 
 export function Hero() {
@@ -51,7 +51,7 @@ export function Hero() {
           </h1>
           <Entrance onMount>
             <p className="hero-intro">
-              Building intelligence at the edge. I engineer low‑latency <strong>on‑device machine learning</strong> and Android systems for flagship phones.
+              Building intelligence at the edge. I engineer agentic AI harnesses, <strong>on‑device machine learning</strong>, and Android systems for flagship phones.
             </p>
             <div className="hero-actions">
               <Magnet padding={12} maxOffset={4} magnetStrength={6} spring={buttonSpring}>

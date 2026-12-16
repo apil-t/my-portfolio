@@ -11,10 +11,36 @@ export const person = {
 
 export const projects = [
   {
+    id: "bixby-intent",
+    title: "Bixby Intent Classifier",
+    description:
+      "Built and commercialized Bixby’s intent classifier for Galaxy S27. The classifier identifies what users want Bixby to do.",
+    result: "95%",
+    resultLabel: "accuracy across production workloads",
+    stages: ["User request", "Intent classifier", "Predicted intent"],
+    stack: ["Bixby", "Intent classification", "Machine learning"],
+  },
+  {
+    id: "pac-glance",
+    title: "Personal Agent Core Glance Framework",
+    description:
+      "Building a framework that discovers and manages persistent, actionable items across chat cards, home-screen widgets, and contextual follow-ups.",
+    stages: ["Semantic discovery", "Capability validation", "Scheduling & storage"],
+    stack: ["LLMs", "Deterministic validation", "Adaptive scheduling", "SQLite"],
+  },
+  {
+    id: "screen-action-model",
+    title: "Screen Action Model",
+    description:
+      "Built Samsung’s Screen Action Model (SAM) on Florence-2 to power on-device UI automation.",
+    stages: ["Screen input", "Florence-2", "UI automation"],
+    stack: ["Florence-2", "On-device ML", "UI automation"],
+  },
+  {
     id: "ui-understanding",
     title: "On-device UI understanding",
     description:
-      "Built layout hierarchy detection and tappability prediction for assistive UI tools. Led ML-based WebView popup classification so Android can respond to popups automatically.",
+      "Designed layout hierarchy detection and tappability prediction for assistive tools in native and third-party apps. Distilled vision models for UI and infographic understanding.",
     result: "70%",
     resultLabel: "smaller vision models through knowledge distillation",
     stages: ["Screen input", "Vision model", "UI actions"],
@@ -47,8 +73,11 @@ export const roles = [
     title: person.role,
     dates: "Jul 2022 – Present",
     description:
-      "Develop ML features and Android framework components for Samsung flagship devices, with a focus on UI understanding, real-time vision, and mobile performance.",
+      "I have 4+ years of experience building ML features, agentic AI harnesses, and Android framework components for Samsung flagship devices.",
     highlights: [
+      "Developed a memory profiling framework for Bixby’s Personal Agent Core AI harness to profile tool calls and track memory usage across user scenarios.",
+      "In the Glance Framework, combine LLM-based discovery with deterministic capability validation, cron and event-driven scheduling, manual triggers, and SQLite persistence.",
+      "Delivered ML-based popup detection and classification for Samsung Internet, meeting production KPIs and improving interactions for millions of users.",
       "Developed a color detection model with 98% accuracy to improve text clarity and accessibility.",
       "Improved Smart Capture shopping-domain accuracy to 97% and contributed to boarding-pass and coupon extraction across 17 languages in Samsung Suggestion.",
     ],
@@ -74,14 +103,14 @@ export const skillGroups = [
     id: "ml",
     name: "ML & vision",
     skills: [
-      "PyTorch", "TensorFlow", "Computer vision", "OCR", "Model optimization",
-      "Generative AI", "Agentic AI", "LLMs", "RAG",
+      "PyTorch", "TensorFlow", "Florence-2", "Computer vision", "OCR", "Model optimization",
+      "Generative AI", "Agentic AI", "AI harnesses", "LLMs", "RAG",
     ],
   },
   {
     id: "systems",
     name: "Android & systems",
-    skills: ["Android Framework", "On-device ML", "Mobile performance", "Linux"],
+    skills: ["Android Framework", "On-device ML", "UI automation", "Memory profiling", "Mobile performance", "UX-centric AI", "SQLite", "Linux"],
   },
   {
     id: "web",
@@ -91,13 +120,19 @@ export const skillGroups = [
 ] as const;
 
 export const research = {
-  published: {
-    title: "Prediction of research trends using LDA based topic modeling",
-    venue: "Global Transitions Proceedings",
-    url: "https://www.sciencedirect.com/science/article/pii/S2666285X22000206",
-  },
+  published: [
+    {
+      title: "Screen2UI: Pixel-Only On-Device UI Hierarchy Generation",
+      venue: "ICVGIP 2025 (ACM)",
+      url: "https://doi.org/10.1145/3774521.3774535",
+    },
+    {
+      title: "Prediction of research trends using LDA based topic modeling",
+      venue: "Global Transitions Proceedings",
+      url: "https://www.sciencedirect.com/science/article/pii/S2666285X22000206",
+    },
+  ],
   submissions: [
     { title: "GLAIR: GUI Layout for Android Interaction Representation", venue: "ICASSP 2026" },
-    { title: "Screen2UI: Pixel-only On-device UI Hierarchy Generation", venue: "ICVGIP 2026" },
   ],
 } as const;
