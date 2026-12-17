@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowDownRight, ArrowUpRight, MapPin } from "lucide-react";
 import BlurText from "@/components/BlurText";
 import DotGrid from "@/components/DotGrid";
-import { HeroConstellation } from "@/components/hero-constellation";
+import { HeroPortrait } from "@/components/hero-portrait";
 import Magnet from "@/components/Magnet";
 import { Entrance } from "@/components/portfolio-motion";
 import { person } from "@/lib/portfolio-content";
@@ -72,7 +72,7 @@ export function Hero() {
             </ul>
           </Entrance>
         </div>
-        <HeroConstellation />
+        <HeroPortrait />
       </div>
       <div className="container hero-rail">
         <p className="hero-location">

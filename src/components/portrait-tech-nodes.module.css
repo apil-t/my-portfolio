@@ -1,48 +1,11 @@
-.constellation {
-  position: relative;
-  justify-self: center;
-  width: min(100%, 28rem);
-  aspect-ratio: 1;
+.nodes {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
-.mesh {
-  position: absolute;
-  inset: 0;
-  animation: drift 26s ease-in-out infinite;
-}
-
-.constellation:hover .mesh,
-.constellation:focus-within .mesh {
-  animation-play-state: paused;
-}
-
-@keyframes drift {
-  0%, 100% { transform: translate(0, 0) rotate(-1deg); }
-  35% { transform: translate(0.55rem, -0.65rem) rotate(1.5deg); }
-  70% { transform: translate(-0.45rem, 0.35rem) rotate(0.4deg); }
-}
-
-.mesh::before {
-  position: absolute;
-  inset: 5%;
-  background: radial-gradient(ellipse closest-side at 56% 49%, rgb(245 200 122 / 9%), transparent);
-  content: "";
-}
-
-.connection,
 .node {
   position: absolute;
-}
-
-.connection {
-  height: 1px;
-  background: #806946;
-  opacity: 0.55;
-  transform-origin: left center;
-}
-
-.node {
   display: grid;
   width: 2.75rem;
   height: 2.75rem;
@@ -53,7 +16,7 @@
   pointer-events: auto;
 }
 
-.constellation:not([data-dismissed]) .node:is(:focus-visible, [aria-pressed="true"]) {
+.nodes:not([data-dismissed]) .node:is(:focus-visible, [aria-pressed="true"]) {
   --point-scale: 1.65;
   --point-color: var(--accent-metal);
   --label-visibility: visible;
@@ -61,7 +24,7 @@
 }
 
 @media (hover: hover) {
-  .constellation:not([data-dismissed]) .node:hover {
+  .nodes:not([data-dismissed]) .node:hover {
     --point-scale: 1.65;
     --point-color: var(--accent-metal);
     --label-visibility: visible;
@@ -101,8 +64,8 @@
 }
 
 .point[data-node="anchor"]::after {
-  width: 3.6rem;
-  height: 3.6rem;
+  width: 2.9rem;
+  height: 2.9rem;
   border-color: rgb(245 200 122 / 13%);
 }
 
@@ -131,11 +94,6 @@
   translate: 0;
 }
 
-@media (max-width: 760px) {
-  .constellation { width: min(100%, 17.5rem); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .mesh { animation: none; }
   .point { transition: none; }
 }
