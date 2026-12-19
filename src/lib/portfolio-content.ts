@@ -9,12 +9,14 @@ export const person = {
   resume: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/resume.pdf`,
 } as const;
 
+const screen2uiPaper = "https://doi.org/10.1145/3774521.3774535";
+
 export const projects = [
   {
     id: "bixby-intent",
     title: "Bixby Intent Classifier",
     description:
-      "Built and commercialized Bixby’s intent classifier for Galaxy S27. The classifier identifies what users want Bixby to do.",
+      "Built and commercialized Bixby’s intent classifier for Samsung flagship devices. The classifier identifies what users want Bixby to do.",
     result: "95%",
     resultLabel: "accuracy across production workloads",
     stages: ["User request", "Intent classifier", "Predicted intent"],
@@ -43,6 +45,7 @@ export const projects = [
       "Designed layout hierarchy detection and tappability prediction for assistive tools in native and third-party apps. Distilled vision models for UI and infographic understanding.",
     result: "70%",
     resultLabel: "smaller vision models through knowledge distillation",
+    paper: { label: "Read the Screen2UI paper", url: screen2uiPaper },
     stages: ["Screen input", "Vision model", "UI actions"],
     stack: ["Android Framework", "Vision Transformers", "Knowledge distillation"],
   },
@@ -61,17 +64,26 @@ export const projects = [
     title: "Mobile gaming optimization",
     description:
       "Built an ML-powered engine to improve frame rates and thermal stability during gameplay, with gains on lower-end hardware.",
-    result: "Up to 25%",
-    resultLabel: "performance gain on lower-end hardware",
+    result: "25%",
+    resultLabel: "maximum performance gain on lower-end hardware",
     stages: ["Device signals", "ML engine", "Tuning"],
     stack: ["Machine learning", "Mobile performance", "Thermal stability"],
   },
+] as const;
+
+/* Hero spot heights: project metrics shown as marked peaks on the opening map. */
+export const spotHeights = [
+  { id: "bixby-intent", label: "Bixby intent accuracy" },
+  { id: "live-translation", label: "lower core pipeline latency" },
+  { id: "ui-understanding", label: "smaller vision models" },
 ] as const;
 
 export const roles = [
   {
     title: person.role,
     dates: "Jul 2022 – Present",
+    start: "2022-07",
+    end: null,
     description:
       "I have 4+ years of experience building ML features, agentic AI harnesses, and Android framework components for Samsung flagship devices.",
     highlights: [
@@ -85,6 +97,8 @@ export const roles = [
   {
     title: "Software Engineer Intern",
     dates: "Jan 2022 – Jul 2022",
+    start: "2022-01",
+    end: "2022-07",
     description:
       "Implemented multi-device video stitching with feature extraction and point-cloud alignment for collaborative viewing.",
     highlights: [
@@ -124,15 +138,12 @@ export const research = {
     {
       title: "Screen2UI: Pixel-Only On-Device UI Hierarchy Generation",
       venue: "ICVGIP 2025 (ACM)",
-      url: "https://doi.org/10.1145/3774521.3774535",
+      url: screen2uiPaper,
     },
     {
       title: "Prediction of research trends using LDA based topic modeling",
       venue: "Global Transitions Proceedings",
       url: "https://www.sciencedirect.com/science/article/pii/S2666285X22000206",
     },
-  ],
-  submissions: [
-    { title: "GLAIR: GUI Layout for Android Interaction Representation", venue: "ICASSP 2026" },
   ],
 } as const;

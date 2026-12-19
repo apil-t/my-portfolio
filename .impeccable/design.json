@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T00:00:00Z",
+  "title": "Design System: Apil Thapa",
+  "extensions": {
+    "colorMeta": {
+      "map-paper": {
+        "role": "neutral",
+        "displayName": "Map Paper",
+        "canonical": "#e9ede6",
+        "cssVar": "--ground",
+        "tonalRamp": [
+          "#262a23",
+          "#414d38",
+          "#5c6e4f",
+          "#788e66",
+          "#97aa88",
+          "#b6c3ac",
+          "#d5ddd0",
+          "#f2f3f1"
+        ]
+      },
+      "legend-paper": {
+        "role": "neutral",
+        "displayName": "Legend Paper",
+        "canonical": "rgb(241 244 238 / 0.93)",
+        "cssVar": "--panel",
+        "tonalRamp": [
+          "#262b21",
+          "#425134",
+          "#5e734a",
+          "#7a9560",
+          "#99af83",
+          "#b8c7a8",
+          "#d6dfcd",
+          "#f2f4f1"
+        ]
+      },
+      "survey-ink": {
+        "role": "neutral",
+        "displayName": "Survey Ink",
+        "canonical": "#1b201c",
+        "cssVar": "--ink",
+        "tonalRamp": [
+          "#242825",
+          "#3d483f",
+          "#56665a",
+          "#708574",
+          "#90a294",
+          "#b2beb4",
+          "#d3dad4",
+          "#f2f3f2"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#39403b",
+        "cssVar": "--ink-2",
+        "tonalRamp": [
+          "#252826",
+          "#3e4641",
+          "#59645c",
+          "#738177",
+          "#939f96",
+          "#b3bcb6",
+          "#d4d9d5",
+          "#f2f3f2"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#565e58",
+        "cssVar": "--muted",
+        "tonalRamp": [
+          "#252726",
+          "#3f4541",
+          "#5a635c",
+          "#758078",
+          "#949e97",
+          "#b4bbb6",
+          "#d4d8d5",
+          "#f2f3f2"
+        ]
+      },
+      "contour-sepia": {
+        "role": "tertiary",
+        "displayName": "Contour Sepia",
+        "canonical": "#9c6a3c",
+        "cssVar": "--contour",
+        "tonalRamp": [
+          "#30261c",
+          "#604125",
+          "#885d34",
+          "#b17844",
+          "#c6976c",
+          "#d7b698",
+          "#e8d5c4",
+          "#f6f2ef"
+        ]
+      },
+      "relief-green": {
+        "role": "tertiary",
+        "displayName": "Relief Green",
+        "canonical": "#c3d4b8",
+        "cssVar": "--relief",
+        "tonalRamp": [
+          "#252c21",
+          "#3f5332",
+          "#597647",
+          "#74985c",
+          "#94b280",
+          "#b4c9a6",
+          "#d4e0cc",
+          "#f2f4f0"
+        ]
+      },
+      "glacier-blue": {
+        "role": "secondary",
+        "displayName": "Glacier Blue",
+        "canonical": "#2a6290",
+        "cssVar": "--link",
+        "tonalRamp": [
+          "#1a2733",
+          "#1e4667",
+          "#2b6392",
+          "#3781be",
+          "#619ed1",
+          "#90bbdf",
+          "#c0d8ed",
+          "#eef3f6"
+        ]
+      },
+      "survey-red": {
+        "role": "primary",
+        "displayName": "Survey Red",
+        "canonical": "#c13a28",
+        "cssVar": "--route",
+        "tonalRamp": [
+          "#351b17",
+          "#6e2117",
+          "#9c2f20",
+          "#cb3d2a",
+          "#dc6656",
+          "#e69489",
+          "#f1c2bb",
+          "#f7eeed"
+        ]
+      },
+      "survey-red-deep": {
+        "role": "primary",
+        "displayName": "Survey Red Deep",
+        "canonical": "#9f2e1f",
+        "cssVar": "--route-deep",
+        "tonalRamp": [
+          "#361a17",
+          "#6f2016",
+          "#9e2e1f",
+          "#cd3b28",
+          "#de6454",
+          "#e89387",
+          "#f2c1bb",
+          "#f7eeed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The name in the hero legend; contact heading reuses the voice."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings, expanded uppercase."
+      },
+      "spot-height": {
+        "displayName": "Spot Height",
+        "purpose": "Every metric and award count, tabular figures."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Project, employer, role and skills titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose in Ink Soft."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav, tags, skill categories, legend-key terms; always naming a value beside it."
+      },
+      "measure": {
+        "displayName": "Measure",
+        "purpose": "Coordinates, scale ticks, durations, dates, altitude readout."
+      }
+    },
+    "shadows": [
+      {
+        "name": "frame-rule",
+        "value": "inset 0 0 0 1px var(--ink)",
+        "purpose": "Inner rule of the sheet frame."
+      },
+      {
+        "name": "knockout",
+        "value": "0 0 0 clamp(12px, 2vw, 24px) color-mix(in oklab, var(--ground) 88%, transparent)",
+        "purpose": "Extends paper ground around text on the open map."
+      },
+      {
+        "name": "scale-divider",
+        "value": "inset 1.5px 0 0 var(--ink)",
+        "purpose": "Divider between timeline scale segments."
+      },
+      {
+        "name": "halo",
+        "value": "0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground)",
+        "purpose": "text-shadow lifting copy off the contour lines."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Shared ease for state changes and reveals."
+      },
+      {
+        "name": "state",
+        "value": "200ms to 300ms",
+        "purpose": "Hover and focus colour, fill and transform changes."
+      },
+      {
+        "name": "station-stagger",
+        "value": "90ms per station",
+        "purpose": "Pipeline stations turning red on entry hover."
+      },
+      {
+        "name": "field-intro",
+        "value": "~1.1s",
+        "purpose": "Contour field draws in from the index lines outward on load."
+      },
+      {
+        "name": "hero-trail-wipe",
+        "value": "1.1s after 0.9s delay",
+        "purpose": "Dashed red hero trail wipes in."
+      },
+      {
+        "name": "spot-drop",
+        "value": "0.6s, delay 1s + 130ms per spot",
+        "purpose": "Spot heights drop onto their peaks."
+      },
+      {
+        "name": "scroll-wipe",
+        "value": "view() timeline, entry 15% to cover 40%",
+        "purpose": "Pipeline trails and timeline scale wipe in where supported."
+      },
+      {
+        "name": "pointer-hill",
+        "value": "radius 190px, exponential follow 1 - e^(-6t)",
+        "purpose": "Cursor raises a soft hill in the contour field."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "field drawn and static; no reveals; no smooth scroll",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "frame",
+        "value": "720px"
+      },
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "hero-map",
+        "value": "960px"
+      },
+      {
+        "name": "rail",
+        "value": "1360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Route Button",
+      "kind": "button",
+      "refersTo": "button-route",
+      "description": "Primary action, one per view; survey red.",
+      "html": "<a class=\"ds-action ds-action-route\" href=\"#\">Explore the work <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7l10 10M17 7v10H7\"/></svg></a>",
+      "css": ":host{--ground:#e9ede6;--panel:rgb(241 244 238 / .93);--ink:#1b201c;--ink-2:#39403b;--muted:#565e58;--hair:rgb(27 32 28 / .22);--contour:#9c6a3c;--link:#2a6290;--route:#c13a28;--route-deep:#9f2e1f;--ease:cubic-bezier(.22,1,.36,1);font-family:Archivo,system-ui,sans-serif;color:var(--ink)}.ds-action{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:650 1.0625rem Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}.ds-action svg{transition:transform .25s var(--ease)}.ds-action:hover svg{transform:translate(2px,2px)}.ds-action:focus-visible{outline:2px solid var(--route);outline-offset:3px}.ds-action-route{background:var(--route);border-color:var(--route);color:#fff}.ds-action-route:hover,.ds-action-route:active{background:var(--route-deep);border-color:var(--route-deep)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action; inverts to ink on hover.",
+      "html": "<a class=\"ds-action\" href=\"#\">Résumé <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7l10 10M17 7v10H7\"/></svg></a>",
+      "css": ":host{--ground:#e9ede6;--panel:rgb(241 244 238 / .93);--ink:#1b201c;--ink-2:#39403b;--muted:#565e58;--hair:rgb(27 32 28 / .22);--contour:#9c6a3c;--link:#2a6290;--route:#c13a28;--route-deep:#9f2e1f;--ease:cubic-bezier(.22,1,.36,1);font-family:Archivo,system-ui,sans-serif;color:var(--ink)}.ds-action{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:650 1.0625rem Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}.ds-action svg{transition:transform .25s var(--ease)}.ds-action:hover svg{transform:translate(2px,2px)}.ds-action:focus-visible{outline:2px solid var(--route);outline-offset:3px}.ds-action:hover,.ds-action:active{background:var(--ink);color:var(--ground)}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Technology tag on project and skill rows.",
+      "html": "<ul class=\"ds-tags\"><li>TensorFlow Lite</li><li>Kotlin</li></ul>",
+      "css": ":host{--ground:#e9ede6;--panel:rgb(241 244 238 / .93);--ink:#1b201c;--ink-2:#39403b;--muted:#565e58;--hair:rgb(27 32 28 / .22);--contour:#9c6a3c;--link:#2a6290;--route:#c13a28;--route-deep:#9f2e1f;--ease:cubic-bezier(.22,1,.36,1);font-family:Archivo,system-ui,sans-serif;color:var(--ink)}.ds-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}.ds-tags li{padding:5px 8px 4px;border:1px solid var(--hair);background:rgb(233 237 230 / .8);font-size:.6875rem;font-weight:650;letter-spacing:.07em;line-height:1.2;text-transform:uppercase;color:var(--ink-2)}"
+    },
+    {
+      "name": "Legend Panel",
+      "kind": "card",
+      "refersTo": "legend-panel",
+      "description": "The sheet's legend box that holds copy over the contour field.",
+      "html": "<div class=\"ds-legend\"><h3>Samsung R&amp;D Institute</h3><p>Bengaluru, India</p></div>",
+      "css": ":host{--ground:#e9ede6;--panel:rgb(241 244 238 / .93);--ink:#1b201c;--ink-2:#39403b;--muted:#565e58;--hair:rgb(27 32 28 / .22);--contour:#9c6a3c;--link:#2a6290;--route:#c13a28;--route-deep:#9f2e1f;--ease:cubic-bezier(.22,1,.36,1);font-family:Archivo,system-ui,sans-serif;color:var(--ink)}.ds-legend{background:var(--panel);border:1.5px solid var(--ink);padding:28px}.ds-legend h3{margin:0;font-size:1.375rem;font-stretch:112%;font-weight:750;line-height:1.2}.ds-legend p{margin:8px 0 0;color:var(--muted)}"
+    },
+    {
+      "name": "Spot Height",
+      "kind": "custom",
+      "description": "Signature metric: triangle, tabular numeral, leader-lined caption.",
+      "html": "<a class=\"ds-spot\" href=\"#\"><svg class=\"ds-mark\" viewBox=\"0 0 18 16\" aria-hidden=\"true\"><path d=\"M9 0 18 16H0z\"/></svg><span class=\"ds-value\">95%</span><span class=\"ds-label\">intent accuracy</span></a>",
+      "css": ":host{--ground:#e9ede6;--panel:rgb(241 244 238 / .93);--ink:#1b201c;--ink-2:#39403b;--muted:#565e58;--hair:rgb(27 32 28 / .22);--contour:#9c6a3c;--link:#2a6290;--route:#c13a28;--route-deep:#9f2e1f;--ease:cubic-bezier(.22,1,.36,1);font-family:Archivo,system-ui,sans-serif;color:var(--ink)}.ds-spot{display:grid;grid-template-columns:18px auto;column-gap:12px;align-items:center;width:max-content;color:var(--ink);text-decoration:none}.ds-mark{width:18px;height:16px;fill:var(--ink);transition:fill .2s,transform .25s var(--ease)}.ds-value{font-size:2.5rem;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;transition:color .2s}.ds-label{position:relative;grid-column:2;margin-top:6px;color:var(--ink-2);font-size:.875rem;line-height:1.3}.ds-label::before{content:'';position:absolute;top:-.95em;left:-21px;width:16px;height:1.6em;border-left:1px solid var(--ink);border-bottom:1px solid var(--ink);opacity:.55}.ds-spot:hover .ds-mark,.ds-spot:focus-visible .ds-mark{fill:var(--route);transform:translateY(-3px)}.ds-spot:hover .ds-value,.ds-spot:focus-visible .ds-value{color:var(--route)}.ds-spot:focus-visible{outline:2px solid var(--route);outline-offset:3px}"
+    },
+    {
+      "name": "Pipeline Trail",
+      "kind": "custom",
+      "description": "Three-station project pipeline; sepia dashed at rest, red on entry hover.",
+      "html": "<ol class=\"ds-trail\"><li>Capture</li><li>Detect</li><li>Act</li></ol>",
+      "css": ":host{--ground:#e9ede6;--panel:rgb(241 244 238 / .93);--ink:#1b201c;--ink-2:#39403b;--muted:#565e58;--hair:rgb(27 32 28 / .22);--contour:#9c6a3c;--link:#2a6290;--route:#c13a28;--route-deep:#9f2e1f;--ease:cubic-bezier(.22,1,.36,1);font-family:Archivo,system-ui,sans-serif;color:var(--ink)}.ds-trail{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none;width:300px}.ds-trail::before{content:'';position:absolute;top:6px;left:16.66%;right:16.66%;border-top:2px dashed var(--contour);transition:border-color .3s}.ds-trail li{position:relative;padding:26px 4px 0;color:var(--ink-2);font-size:.8125rem;text-align:center}.ds-trail li::before{content:'';position:absolute;top:0;left:50%;width:14px;height:14px;margin-left:-7px;border:2px solid var(--ink);border-radius:50%;background:var(--ground);box-sizing:border-box;transition:background .25s,border-color .25s}.ds-trail:hover::before{border-color:var(--route)}.ds-trail:hover li::before{border-color:var(--route);background:var(--route)}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "Uppercase label links; red underline scales in on hover and current section.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"true\">Work</a><a href=\"#\">Experience</a><a href=\"#\">About</a></nav>",
+      "css": ":host{--ground:#e9ede6;--panel:rgb(241 244 238 / .93);--ink:#1b201c;--ink-2:#39403b;--muted:#565e58;--hair:rgb(27 32 28 / .22);--contour:#9c6a3c;--link:#2a6290;--route:#c13a28;--route-deep:#9f2e1f;--ease:cubic-bezier(.22,1,.36,1);font-family:Archivo,system-ui,sans-serif;color:var(--ink)}.ds-nav{display:flex;gap:36px;background:var(--ground);border-bottom:1px solid var(--ink);padding:0 24px;height:60px;align-items:center}.ds-nav a{position:relative;padding:8px 0;color:var(--ink);font-size:.8125rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:color .2s}.ds-nav a::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--route);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}.ds-nav a:hover,.ds-nav a[aria-current]{color:var(--route)}.ds-nav a[aria-current]::after{transform:scaleX(1)}.ds-nav a:focus-visible{outline:2px solid var(--route);outline-offset:3px}"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "refersTo": "text-link",
+      "description": "Glacier-blue inline link; red on hover.",
+      "html": "<a class=\"ds-link\" href=\"#\">Read the paper</a>",
+      "css": ":host{--ground:#e9ede6;--panel:rgb(241 244 238 / .93);--ink:#1b201c;--ink-2:#39403b;--muted:#565e58;--hair:rgb(27 32 28 / .22);--contour:#9c6a3c;--link:#2a6290;--route:#c13a28;--route-deep:#9f2e1f;--ease:cubic-bezier(.22,1,.36,1);font-family:Archivo,system-ui,sans-serif;color:var(--ink)}.ds-link{color:var(--link);font-weight:650;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;transition:color .2s}.ds-link:hover,.ds-link:active{color:var(--route)}.ds-link:focus-visible{outline:2px solid var(--route);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Survey Sheet",
+    "overview": "The site is a printed topographic survey sheet that happens to be alive. A WebGL contour field fills the viewport behind every section, sepia lines with a heavier index contour every fifth line, and it rises gently under the cursor and under each spot-height triangle. Everything else is map furniture: an inset ink frame with ticked margins and coordinates, legend boxes with full ink borders, spot heights with leader lines, dashed red trails, and an altitude rail that reads scroll position as elevation.\n\nThe sheet is cool and daylit, never cream and never dark. Colour is rationed by role the way a cartographer rations ink: sepia for terrain structure, black for the frame and type, glacier blue for links, survey red only for the active route and interactive state. Motion is the terrain breathing, not decoration competing with the work; the only choreographed sequence is the opening draw-in of contours followed by the spot heights dropping onto their peaks.\n\nIt rejects the dark-navy developer portfolio with a glowing aurora and a card grid, the generic template look, and anything flashy enough to distract from the work.",
+    "keyCharacteristics": [
+      "Living contour field behind the whole page; text sits on legend panels or paper knockouts, never on raw lines.",
+      "Square, ink-bordered forms; the only circle is a trail station.",
+      "Expanded uppercase Archivo for sheet titles, normal-width Archivo for prose, JetBrains Mono for coordinates, scales and durations.",
+      "Every metric is a spot height: triangle, tabular numeral, leader-lined label.",
+      "Red means \"route or interaction\", nowhere else."
+    ],
+    "rules": [
+      {
+        "name": "The Rationed Red Rule",
+        "body": "Survey red marks the route and interactive state only. If a red element is neither the primary action, a trail, the current position, nor a hover or focus state, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Map Paper Rule",
+        "body": "The ground is cool grey-green paper (#e9ede6). Never cream, never dark mode.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Means Measured Rule",
+        "body": "JetBrains Mono appears only on things a surveyor would measure: coordinates, dates, durations, scale ticks, elevation. Never prose, never buttons.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Over Terrain Rule",
+        "body": "Copy never sits directly on contour lines: it sits in a legend panel, on a knockout, or behind the paper halo.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the ground at map paper (#e9ede6) with the contour field visible behind every section.",
+      "Do set metrics as spot heights: triangle, Archivo 800 at 112% width with tabular figures, leader-lined caption.",
+      "Do put copy in a legend panel, a knockout, or behind the paper halo.",
+      "Do use 1.5px ink borders and square corners for panels and controls.",
+      "Do keep state changes between 150ms and 300ms on the shared ease (cubic-bezier(0.22, 1, 0.36, 1)), and keep the field static and fully drawn under reduced motion.",
+      "Do draw timelines to true scale."
+    ],
+    "donts": [
+      "Don't use survey red (#c13a28) for anything except the route, the current position, and hover, focus or error states.",
+      "Don't set prose, buttons or headings in JetBrains Mono.",
+      "Don't add drop shadows, rounded cards, gradients on panels, or glow; the only box-shadows are the structural rules and knockouts above.",
+      "Don't add a dark theme, cream paper, a glowing aurora, or a card grid.",
+      "Don't add uppercase eyebrow labels above headings; uppercase labels only name a value beside them.",
+      "Don't add a second choreographed sequence beyond the opening contour draw and spot drop."
+    ]
+  }
+}

@@ -1,102 +1,61 @@
-import {
-  ArrowRight,
-  BrainCircuit,
-  Cpu,
-  Database,
-  Gauge,
-  Languages,
-  Layers3,
-  ListChecks,
-  MessageSquare,
-  MousePointer2,
-  ScanLine,
-  ScanText,
-  Smartphone,
-  Tag,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
-import { Entrance } from "@/components/portfolio-motion";
-import SpotlightCard from "@/components/SpotlightCard";
+import { SpotMark } from "@/components/spot-mark";
 import { projects } from "@/lib/portfolio-content";
-import { cn } from "@/lib/utils";
 
 type Project = (typeof projects)[number];
 
-const diagrams = {
-  "bixby-intent": [MessageSquare, BrainCircuit, Tag],
-  "pac-glance": [ScanText, ListChecks, Database],
-  "screen-action-model": [ScanLine, BrainCircuit, MousePointer2],
-  "ui-understanding": [ScanLine, Layers3, MousePointer2],
-  "live-translation": [ScanText, BrainCircuit, Languages],
-  "gaming-optimization": [Smartphone, Cpu, Gauge],
-} as const;
-
-function ProjectCard({ project }: { project: Project }) {
-  const icons = diagrams[project.id];
-  const wide = project.id === "screen-action-model" || project.id === "gaming-optimization";
+function PeakEntry({ project }: { project: Project }) {
+  const titleId = `${project.id}-title`;
 
   return (
-    <article className={cn("project", wide && "project-wide")} aria-labelledby={project.id}>
-      <SpotlightCard
-        className="project-surface"
-        style={{
-          "--spotlight-card-surface": "var(--card)",
-          "--spotlight-card-shadow": "none",
-          "--spotlight-card-border": "transparent",
-        } as CSSProperties}
-        spotlightColor="var(--accent-color)"
-        intensity={0.11}
-        spotlightSize={340}
-        borderGlow={0.4}
-        flare={false}
-      >
-        <div className="project-diagram">
-          <ol className="diagram-stages" aria-label="Conceptual pipeline">
-            {project.stages.map((stage, index) => {
-              const Icon = icons[index];
-
-              return (
-                <li key={stage}>
-                  <span className="diagram-node">
-                    <Icon aria-hidden="true" size={24} strokeWidth={1.55} />
-                  </span>
-                  <span>{stage}</span>
-                  {index < project.stages.length - 1 && <ArrowRight className="diagram-arrow" aria-hidden="true" size={15} />}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-        <div className="project-body">
-          <div>
-            <h3 id={project.id}>{project.title}</h3>
-            <p className="project-description">{project.description}</p>
-          </div>
-          {"result" in project && (
-            <p className="project-result">
+    <article className="peak-entry" id={project.id} aria-labelledby={titleId}>
+      <div className="peak-height">
+        {"result" in project && (
+          <>
+            <SpotMark peak={0.32} radius={150} />
+            <p>
               <strong>{project.result}</strong>
               <span>{project.resultLabel}</span>
             </p>
-          )}
-          <ul className="tags" aria-label="Architecture and technologies">
-            {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
-          </ul>
-        </div>
-      </SpotlightCard>
+          </>
+        )}
+      </div>
+      <div className="peak-body">
+        <h3 id={titleId}>{project.title}</h3>
+        <p>{project.description}</p>
+        <ul className="tags" aria-label="Technologies">
+          {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
+        </ul>
+        {"paper" in project && (
+          <a className="text-link peak-paper" href={project.paper.url}>
+            {project.paper.label} <ArrowUpRight aria-hidden="true" size={15} />
+          </a>
+        )}
+      </div>
+      <ol className="peak-trail" aria-label="Pipeline">
+        {project.stages.map((stage, index) => (
+          <li key={stage} style={{ "--i": index } as CSSProperties}>{stage}</li>
+        ))}
+      </ol>
     </article>
   );
 }
 
 export function Projects() {
   return (
-    <section className="section work-section" id="work" aria-labelledby="work-title">
+    <section className="section" id="work" aria-labelledby="work-title">
       <div className="container">
-        <Entrance className="section-heading work-heading">
-          <h2 id="work-title">Selected systems<span className="accent">.</span></h2>
+        <header className="section-heading knockout">
+          <h2 id="work-title">Selected systems</h2>
           <p>Work at Samsung R&amp;D across Bixby, agentic AI, and on-device computer vision.</p>
-        </Entrance>
-        <div className="projects-grid">
-          {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
+          <dl className="map-key" aria-label="Map key">
+            <div><dt><SpotMark /></dt><dd>Spot height: a measured result</dd></div>
+            <div><dt><svg className="map-key-route" viewBox="0 0 34 4" aria-hidden="true"><path d="M0 2h34" /></svg></dt><dd>Route: the system&rsquo;s pipeline</dd></div>
+          </dl>
+        </header>
+        <div className="legend gazetteer">
+          {projects.map((project) => <PeakEntry key={project.id} project={project} />)}
         </div>
       </div>
     </section>

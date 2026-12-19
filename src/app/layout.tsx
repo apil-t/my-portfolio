@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
-import { PortfolioMotion } from "@/components/portfolio-motion";
+import { Archivo, JetBrains_Mono } from "next/font/google";
+import { TopoField } from "@/components/topo-field";
 import { person } from "@/lib/portfolio-content";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
-  variable: "--type-display",
-  subsets: ["latin"],
-});
-
-const sans = Inter({
+const archivo = Archivo({
   variable: "--type-sans",
   subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 const mono = JetBrains_Mono({
@@ -19,21 +15,35 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+const title = "Apil Thapa | Agentic AI, On-device ML & Android";
+const description =
+  "Apil Thapa is a Senior Software Engineer at Samsung R&D Bengaluru building agentic AI harnesses, on-device machine learning, and Android systems.";
+
 export const metadata: Metadata = {
-  title: "Apil Thapa | Agentic AI, On-device ML & Android",
-  description:
-    "Apil Thapa is a Senior Software Engineer at Samsung R&D Bengaluru building agentic AI harnesses, on-device machine learning, and Android systems.",
+  metadataBase: new URL("https://apil.live"),
+  title,
+  description,
   authors: [{ name: person.name }],
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: person.name,
+    title,
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable} dark antialiased`}
-    >
+    <html lang="en" className={`${archivo.variable} ${mono.variable}`}>
       <body id="top">
-        <PortfolioMotion>{children}</PortfolioMotion>
+        <TopoField />
+        {children}
       </body>
     </html>
   );

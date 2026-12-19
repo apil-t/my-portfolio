@@ -1,32 +1,33 @@
-import { Award, MapPin } from "lucide-react";
-import { Entrance } from "@/components/portfolio-motion";
+import { MapPin } from "lucide-react";
 import { Skills } from "@/components/skills";
-import { TimelineProgress } from "@/components/timeline-progress";
+import { SpotMark } from "@/components/spot-mark";
+import { TimelineScale } from "@/components/timeline-scale";
 import { person, roles } from "@/lib/portfolio-content";
 
 export function Experience() {
   return (
-    <section className="section experience-section" id="experience" aria-labelledby="experience-title">
+    <section className="section" id="experience" aria-labelledby="experience-title">
       <div className="container">
-        <Entrance className="section-heading">
-          <h2 id="experience-title">Experience<span className="accent">.</span></h2>
-        </Entrance>
+        <header className="section-heading knockout">
+          <h2 id="experience-title">Experience</h2>
+        </header>
         <div className="experience-grid">
-          <div className="employer">
+          <div className="legend employer">
             <h3>{person.employer}</h3>
             <p className="employer-location">
               <MapPin aria-hidden="true" size={15} /> {person.location}
             </p>
             <p className="employer-award">
-              <Award aria-hidden="true" size={20} />
-              <span><strong>5</strong> Samsung Excellence Awards</span>
+              <SpotMark />
+              <strong>5</strong>
+              <span>Samsung Excellence Awards</span>
             </p>
           </div>
-          <div className="timeline">
-            <TimelineProgress />
-            <ol>
+          <div className="experience-roles knockout">
+            <TimelineScale />
+            <ol className="roles">
               {roles.map((role) => (
-                <li className="timeline-role" key={role.title}>
+                <li className="role" key={role.title}>
                   <div className="role-header">
                     <h3>{role.title}</h3>
                     <p>{role.dates}</p>
