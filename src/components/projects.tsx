@@ -23,16 +23,16 @@ import { cn } from "@/lib/utils";
 type Project = (typeof projects)[number];
 
 const diagrams = {
-  "bixby-intent": { color: "#f3c36f", icons: [MessageSquare, BrainCircuit, Tag] },
-  "pac-glance": { color: "#a5d7ce", icons: [ScanText, ListChecks, Database] },
-  "screen-action-model": { color: "#b8c3fc", icons: [ScanLine, BrainCircuit, MousePointer2] },
-  "ui-understanding": { color: "#f3c36f", icons: [ScanLine, Layers3, MousePointer2] },
-  "live-translation": { color: "#b8c3fc", icons: [ScanText, BrainCircuit, Languages] },
-  "gaming-optimization": { color: "#b9d2ac", icons: [Smartphone, Cpu, Gauge] },
+  "bixby-intent": [MessageSquare, BrainCircuit, Tag],
+  "pac-glance": [ScanText, ListChecks, Database],
+  "screen-action-model": [ScanLine, BrainCircuit, MousePointer2],
+  "ui-understanding": [ScanLine, Layers3, MousePointer2],
+  "live-translation": [ScanText, BrainCircuit, Languages],
+  "gaming-optimization": [Smartphone, Cpu, Gauge],
 } as const;
 
 function ProjectCard({ project }: { project: Project }) {
-  const { color, icons } = diagrams[project.id];
+  const icons = diagrams[project.id];
   const wide = project.id === "screen-action-model" || project.id === "gaming-optimization";
 
   return (
@@ -44,13 +44,13 @@ function ProjectCard({ project }: { project: Project }) {
           "--spotlight-card-shadow": "none",
           "--spotlight-card-border": "transparent",
         } as CSSProperties}
-        spotlightColor={color}
+        spotlightColor="var(--accent-color)"
         intensity={0.11}
         spotlightSize={340}
         borderGlow={0.4}
         flare={false}
       >
-        <div className={cn("project-diagram", `diagram-${project.id}`)}>
+        <div className="project-diagram">
           <ol className="diagram-stages" aria-label="Conceptual pipeline">
             {project.stages.map((stage, index) => {
               const Icon = icons[index];

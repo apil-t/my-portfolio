@@ -11,7 +11,7 @@ export default function Home() {
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header backdrop-blur-md">
         <div className="container header-inner">
-          <a className="site-brand" href="#top" aria-label="Apil Thapa, home">
+          <a className="site-brand" href="#top">
             <span className="site-mark" aria-hidden="true">AT</span>
             <span>{person.name}</span>
           </a>

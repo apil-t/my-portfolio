@@ -153,6 +153,10 @@ const SpotlightCard = ({
     };
 
     const paint = (s: Settings) => {
+      if (state.presence === 0) {
+        light.style.opacity = edge.style.opacity = noise.style.opacity = '0';
+        return;
+      }
       const size = s.size * (1 + 0.2 * state.flare);
       const boost = 1 + 0.7 * state.flare;
       const fill = gradient(s, size, state.x, state.y, s.fill);

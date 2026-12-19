@@ -1,7 +1,6 @@
 import { ArrowDown, ArrowDownRight, ArrowUpRight, MapPin } from "lucide-react";
 import BlurText from "@/components/BlurText";
-import DotGrid from "@/components/DotGrid";
-import { HeroPortrait } from "@/components/hero-portrait";
+import { HeroAurora } from "@/components/hero-aurora";
 import Magnet from "@/components/Magnet";
 import { Entrance } from "@/components/portfolio-motion";
 import { person } from "@/lib/portfolio-content";
@@ -23,23 +22,7 @@ const featuredLinks = [
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-dots" aria-hidden="true">
-        <DotGrid
-          dotSize={2.1}
-          gap={26}
-          baseColor="#87744f"
-          activeColor="#f5c87a"
-          proximity={105}
-          strength={0.25}
-          swell={0.55}
-          stretch={0.15}
-          glow={0.25}
-          opacity={0.5}
-          dpr={1}
-          intro={false}
-          clickShock={false}
-        />
-      </div>
+      <HeroAurora />
       <div className="container hero-inner">
         <div className="hero-copy">
           <h1 className="hero-title" id="hero-title">
@@ -59,11 +42,9 @@ export function Hero() {
                   Explore my work <ArrowDownRight aria-hidden="true" size={18} />
                 </a>
               </Magnet>
-              <Magnet padding={12} maxOffset={4} magnetStrength={6} spring={buttonSpring}>
-                <a className="action action-outline" href={person.resume}>
-                  View résumé <ArrowUpRight aria-hidden="true" size={17} />
-                </a>
-              </Magnet>
+              <a className="action action-outline" href={person.resume}>
+                View résumé <ArrowUpRight aria-hidden="true" size={17} />
+              </a>
             </div>
             <ul className="hero-focus" aria-label="Featured project shortcuts">
               {featuredLinks.map(({ label, href }) => (
@@ -72,7 +53,6 @@ export function Hero() {
             </ul>
           </Entrance>
         </div>
-        <HeroPortrait />
       </div>
       <div className="container hero-rail">
         <p className="hero-location">
