@@ -28,7 +28,7 @@ function PeakEntry({ project }: { project: Project }) {
           {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
         </ul>
         {"paper" in project && (
-          <a className="text-link peak-paper" href={project.paper.url}>
+          <a className="text-link peak-paper" href={project.paper.url} target="_blank" rel="noopener noreferrer">
             {project.paper.label} <ArrowUpRight aria-hidden="true" size={15} />
           </a>
         )}

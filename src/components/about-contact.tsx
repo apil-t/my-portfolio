@@ -28,7 +28,7 @@ export function About() {
           <ul>
             {research.published.map((item) => (
               <li key={item.url}>
-                <a className="research-link" href={item.url}>
+                <a className="research-link" href={item.url} target="_blank" rel="noopener noreferrer">
                   {item.title} <ArrowUpRight aria-hidden="true" size={16} />
                 </a>
                 <p>{item.venue}</p>
@@ -58,8 +58,8 @@ export function Contact() {
             <CopyEmail email={person.email} />
           </div>
           <ul className="contact-links">
-            <li><a href={person.github}><GitFork aria-hidden="true" size={16} /> GitHub <ArrowUpRight aria-hidden="true" size={14} /></a></li>
-            <li><a href={person.linkedin}><BriefcaseBusiness aria-hidden="true" size={16} /> LinkedIn <ArrowUpRight aria-hidden="true" size={14} /></a></li>
+            <li><a href={person.github} target="_blank" rel="noopener noreferrer"><GitFork aria-hidden="true" size={16} /> GitHub <ArrowUpRight aria-hidden="true" size={14} /></a></li>
+            <li><a href={person.linkedin} target="_blank" rel="noopener noreferrer"><BriefcaseBusiness aria-hidden="true" size={16} /> LinkedIn <ArrowUpRight aria-hidden="true" size={14} /></a></li>
             <li><a href={person.resume} download="Apil-Thapa-Resume.pdf"><Download aria-hidden="true" size={16} /> Résumé PDF</a></li>
           </ul>
         </div>

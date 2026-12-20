@@ -30,7 +30,7 @@ export function Hero() {
           <a className="action action-route" href="#work">
             Explore the work <ArrowDownRight aria-hidden="true" size={18} />
           </a>
-          <a className="action" href={person.resume}>
+          <a className="action" href={person.resume} target="_blank" rel="noopener noreferrer">
             Résumé <ArrowUpRight aria-hidden="true" size={17} />
           </a>
         </div>
