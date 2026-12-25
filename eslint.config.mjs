@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Prebuilt, unmodified third-party audio encoder.
+    "public/dinner/vendor/lamejs.iife.js",
   ]),
 ]);
 

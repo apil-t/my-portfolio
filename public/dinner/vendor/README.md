@@ -1,0 +1,3 @@
+## Audio library
+
+The app uses the [LAME MP3 encoder](https://lame.sourceforge.net/) through [@breezystack/lamejs 1.2.7](https://github.com/shijinyu/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c) to convert a microphone recording locally when the browser doesn't provide M4A. The unmodified library is a separate replaceable script in vendor/lamejs.iife.js. The vendor folder includes its notice, LGPL-3.0 and GPL-3.0 texts, and the corresponding source and build files. The source archive omits upstream audio fixtures and the worker demo. After replacing the library, update the service worker version or clear the site cache.
