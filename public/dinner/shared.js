@@ -1,0 +1,403 @@
+'use strict';
+// Private membership in this browser. Access keys and join links never go in API URLs.
+window.DinnerRoom=(()=>{
+  const endpoint=location.origin==='http://127.0.0.1:4188'?
+    'http://127.0.0.1:8789/v1':'https://aaj-kya-households.roamly-app.workers.dev/v1';
+  const authKey='dinner.membership.v1';
+  const base=new URL('./',location.href).href;
+  const session=()=>{
+    try{return JSON.parse(localStorage.getItem(authKey))}catch{return null}
+  };
+  let credentials=null, state=null, offset=0, updated=0, healthy=false, sending=false, loading=false;
+  let invite='',link='',lastRendered='',lastAttempt=0,dayChanging=false;
+  const mine=()=>state.members.find(m=>m.id===state.me);
+  const owner=()=>state.owner===state.me;
+  const now=()=>Date.now()+offset;
+  const closeAt=ts=>new Date(ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).toUpperCase();
+  const changedDate=()=>state&&now()>=state.nextDay;
+  const isCurrent=()=>state&&healthy&&Date.now()-updated<45000&&!changedDate();
+  const canVote=()=>isCurrent()&&!state.locked&&now()<state.deadline&&mine().eating;
+  const canSend=()=>Boolean(isCurrent()&&state.locked&&state.result.reason!=='empty');
+  const voted=id=>Boolean(state?.choices.some(c=>c.dish===id&&c.voters.includes(state.me)));
+  const localKey=()=>authKey+'.local.'+credentials.room;
+  function localSave(){
+    if(!state)return;
+    const {saved,lang,goal,start,shown,menu:draft}=data;
+    localStorage.setItem(localKey(),JSON.stringify({date:state.date,saved,lang,goal,start,shown,draft}));
+  }
+  function readDraft(s){
+    let local;
+    try{local=JSON.parse(localStorage.getItem(localKey()))}catch{}
+    data=structuredClone(defaults);
+    data.saved=local?.saved||[];
+    data.lang=local?.lang||solo.lang;
+    data.date=s.date;
+    menu=data.menu;
+    Object.assign(menu,{items:[],rotis:0});
+    if(local?.date===s.date){
+      data.shown=local.shown;
+      data.goal=local.goal;
+      data.start=local.start;
+      Object.assign(menu,local.draft);
+    }
+  }
+  function accept(s){
+    if(state&&s.rev<state.rev)return;
+    const first=!state, reset=first||state.date!==s.date, previous=state;
+    updated=Date.now();offset=s.now-updated;
+    const refreshUI=reset||!healthy||previous.rev!==s.rev;
+    healthy=true;dayChanging=false;
+    if(reset){
+      discard();
+      readDraft(s);
+      if(!first)toast('New dinner poll. Everyone starts as eating.');
+    }
+    state=s;
+    if(!refreshUI){clock();return}
+    data.home=s.home;
+    const ids=s.result.dishes;
+    const people=s.result.people;
+    if(previous?.result.people!==people&&previous)menu.manual=false;
+    if(!ids.includes(37)){menu.rotis=0;menu.manual=false}
+    else if(!menu.manual||!menu.rotis)menu.rotis=people*2;
+    menu.items=ids.filter(id=>id!==37);
+    document.body.classList.add('shared');
+    document.querySelector('[data-open="custom"]').hidden=true;
+    el('connection').hidden=true;
+    if(first)changeView('today');
+    render();
+    if(el('info').open){
+      const id=Number(el('info').querySelector('[data-toggle]')?.dataset.toggle);
+      if(id)showInfo(id);
+    }
+    if(el('sharing').open&&el('memberList'))updateMemberList();
+    clock();
+  }
+  async function api(action,body={},auth=credentials){
+    const ctrl=new AbortController();
+    const timeout=setTimeout(()=>ctrl.abort(),12000);
+    try{
+      const headers={'Content-Type':'application/json'};
+      if(auth)headers.Authorization='Bearer '+auth.key;
+      const res=await fetch(endpoint,{method:'POST',mode:'cors',credentials:'omit',
+        cache:'no-store',referrerPolicy:'no-referrer',headers,signal:ctrl.signal,
+        body:JSON.stringify({...body,room:auth?.room,action})});
+      const reply=await res.json();
+      if(!res.ok)throw Object.assign(Error(reply.error||'Please try again.'),{status:res.status});
+      return reply;
+    }catch(e){
+      if(e.status)throw e;
+      throw Error('Couldn’t reach the household. Check your connection and refresh.');
+    }finally{clearTimeout(timeout)}
+  }
+  function notice(t){
+    const open=document.querySelector('dialog[open]');
+    if(open===el('sharing'))el('sharingError').textContent=t;
+    else if(open===el('tray'))el('tip').textContent=t;
+    else toast(t);
+  }
+  function connectionProblem(e){
+    healthy=false;
+    const revoked=e.status===401||e.status===404;
+    if(revoked){
+      if(credentials)localStorage.removeItem(authKey);
+      window.location.reload();
+      return;
+    }
+    el('connection').hidden=false;
+    el('connection').innerHTML='<span>'+(state?'Last synced menu. Reconnect to vote or send.':'Household unavailable. Check your connection.')+'</span><button class="link" data-room="retry">Retry</button><button class="link" data-room="solo">Solo</button>';
+    if(state){render();clock()}
+  }
+  async function refresh(){
+    if(!credentials||loading||sending||document.hidden)return;
+    const current=credentials;
+    loading=true;lastAttempt=Date.now();
+    try{
+      const r=await api('read');
+      if(current===credentials)accept(r.state);
+    }catch(e){if(current===credentials)connectionProblem(e)}
+    finally{loading=false}
+  }
+  function setBusy(value){
+    sending=value;
+    document.body.classList.toggle('roomBusy',value);
+    if(el('sharing').open)el('sharingError').textContent='';
+  }
+  async function mutate(action,fields={}){
+    if(sending||!state)return;
+    setBusy(true);
+    const current=credentials;
+    try{
+      const r=await api(action,{...fields,date:state.date,rev:state.rev});
+      if(credentials!==current)return;
+      if(r.left){
+        localStorage.removeItem(localKey());
+        localStorage.removeItem(authKey);
+        location.reload();
+        return;
+      }
+      accept(r.state);
+      return r;
+    }catch(e){
+      if(!e.status||[401,404].includes(e.status))connectionProblem(e);
+      if(e.status===409)setTimeout(refresh,20);
+      notice(e.message);
+    }finally{setBusy(false)}
+  }
+  function disableShared(){
+    const saved=session();
+    if(saved)localStorage.setItem(authKey,JSON.stringify({...saved,enabled:false}));
+    location.reload();
+  }
+  function clock(){
+    if(!state)return;
+    const remaining=state.deadline-now();
+    const min=Math.max(0,Math.ceil(remaining/60000)),sec=Math.max(0,Math.ceil(remaining/1000));
+    const left=remaining<=60000?sec+'s':min>=60?Math.floor(min/60)+'h '+min%60+'m':min+'m';
+    const closed=state.locked;
+    const title=closed?'Voting closed at '+closeAt(state.result.at):'Vote by '+closeAt(state.deadline);
+    const line=title+' IST · '+(closed?'Final':remaining<=0?'Closing…':left+' left');
+    if(lastRendered!==line||!el('cutLabel').textContent)el('cutLabel').textContent=line;
+    lastRendered=line;
+    el('syncState').textContent=healthy?(closed?'Final for today':(mine().eating?'Tap your name to skip':'Tap your name to eat')+' · Updates every 12s'):'Offline · Last known votes';
+  }
+  function rollover(){
+    if(!state)return false;
+    const due=changedDate()||(!state.locked&&now()>=state.deadline);
+    if(due&&!dayChanging){dayChanging=true;renderButtons();refresh()}
+    return due;
+  }
+  function reason(){
+    const r=state.result;
+    if(!isCurrent())return 'Refresh to confirm the latest votes.';
+    if(!state.locked)return r.reason==='open'?'Waiting for everyone to agree.':'Agreed so far. Voting is still open.';
+    return {agreed:'Approved by everyone eating.',tie:'Tied on votes. The first proposal won.',most:'Most approvals at the cutoff.',empty:'No votes today. The host can extend the cutoff.',skip:'Everyone skipped dinner.'}[r.reason];
+  }
+  function pendingMessage(){
+    if(!isCurrent()||state.locked)return reason();
+    if(state.result.reason==='open')return 'No dish has everyone’s approval yet.';
+    return 'Sending unlocks at the cutoff or when the host closes voting.';
+  }
+  function plate(){
+    const r=state.result;
+    el('plateState').hidden=false;
+    el('plateState').textContent=reason();
+    el('menuTitle').textContent=state.locked?'Final menu':'Approved so far';
+    el('editMenu').hidden=true;
+    el('plate').innerHTML=r.dishes.map(id=>'<div class="approvedDish">'+photo(id)+'<div><strong>'+esc(lookup(id).name)+'</strong><small lang="hi">'+esc(lookup(id).hi)+'</small></div>'+icon('check')+'</div>').join('');
+    document.querySelector('.roti').hidden=!r.dishes.includes(37);
+    const finish=owner()&&!state.locked&&['agreed','skip'].includes(r.reason)&&isCurrent();
+    const extra=owner()&&r.reason==='empty'&&state.locked;
+    const button=finish?'<button class="primary wide" data-room="finish">Close voting &amp; finalise</button>':
+      extra?'<button class="link" data-room="manage">Change cutoff</button>':'';
+    el('finishRow').hidden=!button;
+    el('finishRow').innerHTML=button;
+  }
+
+  function voteButton(id,large=false){
+    const yes=voted(id);
+    const label=state.locked?'Closed':!isCurrent()?'Offline':!mine().eating?'Skipping':yes?'Voted':'Approve';
+    return '<button class="'+(large?'primary wide':'toggle')+'" data-toggle="'+id+'" aria-pressed="'+yes+'" aria-label="'+(yes?'Undo vote for ':'Approve ')+esc(lookup(id).name)+'" '+(!canVote()?'disabled':'')+'>'+icon(yes?'check':'plus')+label+'</button>';
+  }
+  function people(){
+    el('homeName').textContent=state.home;
+    el('count').textContent=state.result.people+' of '+state.members.length+' eating';
+    el('voting').hidden=false;
+    el('people').innerHTML=state.members.map(m=>{
+      const me=m.id===state.me;
+      const inner='<span class="dot">'+icon('check')+'</span>'+esc(m.name)+(me?' (you)':'')+(m.eating?'':' · Skipping');
+      return me?'<button data-room="attendance" aria-pressed="'+m.eating+'" '+(state.locked||!isCurrent()?'disabled':'')+'>'+inner+'</button>':
+        '<span class="roommate '+(m.eating?'':'away')+'">'+inner+'</span>';
+    }).join('');
+    el('connect').innerHTML=icon('guests')+(owner()?'Invite &amp; settings':'Household settings')+icon('next');
+    const browse=!state.locked&&mine().eating;
+    for(const id of ['goals','ideas','shuffle'])el(id).hidden=!browse;
+    document.querySelector('.ideasHead').hidden=!browse;
+    document.querySelector('.under').hidden=!browse;
+    el('skipNote').hidden=true;
+    el('voting').querySelector('[data-view]').hidden=!browse;
+    el('ballot').innerHTML=state.choices.map(c=>{
+      const count=c.voters.length;
+      const win=state.result.dishes.includes(c.dish);
+      const names=c.voters.map(id=>state.members.find(m=>m.id===id)?.name).filter(Boolean);
+      const food=lookup(c.dish);
+      return '<div class="voteItem '+(win?'winner':'')+'">'+photo(c.dish)+
+        '<div class="voteText"><strong>'+esc(food.name)+'</strong><span>'+count+'/'+state.result.people+' · '+esc(names.join(', '))+'</span>'+
+        (win?'<small>'+icon('check')+(state.locked?'Selected':'All approved')+'</small>':'')+'</div>'+
+        (state.locked?'':voteButton(c.dish))+'</div>';
+    }).join('')||'<div class="noVotes">'+(state.locked?reason():!mine().eating?'You’re skipping dinner. Tap your name to join in.':'Pick a dish or tap a dinner idea below. Your pick counts as your vote.')+'</div>';
+    el('rule').textContent=state.locked?reason():!mine().eating?'You’re skipping. Only people eating can vote.':'Choose as many as you like. All unanimous picks win. Otherwise the most votes win, with the first pick breaking a tie.';
+    clock();
+  }
+  async function vote(ids){
+    if(!canVote()){notice('Check your attendance, connection and cutoff.');return}
+    const yes=!ids.every(voted);
+    const r=await mutate('vote',{dishes:ids,yes});
+    if(r&&view!=='today')toast(yes?'Added your approval':'Removed your approval');
+  }
+  function dialog(title,content){
+    const other=document.querySelector('dialog[open]');
+    if(other&&other!==el('sharing'))closeModal(other);
+    el('sharingTitle').textContent=title;
+    el('sharingBody').innerHTML=content;
+    el('sharingError').textContent='';
+    if(!el('sharing').open)el('sharing').showModal();
+    el('sharing').scrollTop=0;
+  }
+  function setup(){
+    if(state)return manage();
+    if(session()){
+      dialog('Your household','<p>Your membership is saved on this device. Your solo menu stays separate.</p>'+
+        '<button class="primary wide" data-room="resume">Open shared household</button><button class="link wide" data-room="forget">Forget membership on this phone</button>');
+      return;
+    }
+    dialog('Plan with roommates',
+      '<p>Create a shared home, then send a private link to each roommate. Already invited? Open their link on this phone.</p>'+
+      '<form id="createHome"><label>Household name<input id="groupName" maxlength="25" required value="'+esc(solo.home)+'"></label>'+
+      '<label>Your display name<input id="displayName" maxlength="25" placeholder="Your name" required></label>'+
+      '<label>Daily cutoff · India time<input id="deadline" type="time" value="19:00" required></label>'+
+      '<p>Everyone starts as eating each day. Tap your name to skip. Names, attendance and votes are shared on Cloudflare. Notes and audio stay on your phone.</p>'+
+      '<button class="primary wide">Create household</button></form>');
+  }
+  function join(token){
+    if(session()){
+      dialog('Already connected','<p>This browser has a membership. Use a different browser for a second person, or leave the existing household first.</p><button class="primary wide" data-close>Got it</button>');
+      return;
+    }
+    invite=token;
+    dialog('Join dinner planning',
+      '<p>Only join if you trust the person who invited you. People in this home will see your name, attendance and votes, stored on Cloudflare. You can switch back to solo anytime.</p>'+
+      '<form id="joinHome"><label>Your display name<input id="displayName" maxlength="25" placeholder="Your name" required></label><button class="primary wide">Join household</button></form>');
+  }
+  function updateMemberList(){
+    el('memberList').innerHTML=state.members.map(m=>'<div class="row"><span>'+esc(m.name)+(m.id===state.me?' (you)':'')+
+      (m.id===state.owner?' · Host':'')+'</span>'+(owner()&&m.id!==state.me?'<button class="link" data-room="remove" data-id="'+m.id+'">Remove</button>':'')+'</div>').join('');
+  }
+  function manage(){
+    if(!state)return setup();
+    dialog(state.home,'<div id="memberList"></div>'+
+      (owner()?'<button class="primary wide" data-room="invite">'+icon('guests')+'Invite one roommate</button>'+
+       '<div id="inviteTools" hidden><label>One-use link · Expires in 24 hours<input readonly id="roomLink"></label>'+
+       '<div class="row"><button class="link" data-room="copyLink">'+icon('copy')+'Copy link</button><button class="link" data-room="shareLink">'+icon('wa')+'Share invite</button></div>'+
+       '<p>Creating a new link cancels the previous one. Wait until each roommate joins.</p></div>'+
+       '<form id="timeForm"><label>Daily cutoff · India time<input id="deadline" type="time" value="'+state.time+'" required></label>'+
+       '<button class="link">Save time'+(state.locked&&state.result.reason!=='empty'?' for tomorrow':'')+'</button></form>':
+       '<p>The host sets the daily cutoff. A new vote starts at midnight in India.</p>')+
+      '<p>Your membership is saved in this browser. Clearing browser data removes access. Households expire after 30 days of inactivity.</p>'+
+      '<button class="link wide" data-room="solo">Switch to solo mode</button>'+
+      '<button class="link wide soft" data-room="'+(owner()?'delete':'leave')+'">'+(owner()?'Delete household':'Leave household')+'</button>');
+    updateMemberList();
+    if(link&&owner()){el('inviteTools').hidden=false;el('roomLink').value=link}
+  }
+  async function signUp(action){
+    if(sending)return;
+    setBusy(true);
+    try{
+      localStorage.setItem('dinner.check','1');localStorage.removeItem('dinner.check');
+      const [id,key]=invite.split('.');
+      const fields={name:el('displayName').value.trim()};
+      if(action==='create'){
+        fields.home=el('groupName').value;fields.time=el('deadline').value;
+      }
+      const result=await api(action,fields,action==='join'?{room:id,key}:null);
+      credentials={...result.credentials,enabled:true};
+      localStorage.setItem(authKey,JSON.stringify(credentials));
+      closeModal(el('sharing'));
+      accept(result.state);
+      if(action==='create')manage();else toast('Joined '+state.home);
+    }catch(e){notice(e.message)}
+    finally{setBusy(false)}
+  }
+
+  async function act(b){
+    const action=b.dataset.room;
+    if(sending)return;
+    if(action==='connect')return setup();
+    if(action==='manage')return manage();
+    if(action==='retry')return refresh();
+    if(action==='solo')return disableShared();
+    if(action==='resume'){
+      credentials=session();
+      if(!credentials)return;
+      credentials.enabled=true;localStorage.setItem(authKey,JSON.stringify(credentials));
+      closeModal(el('sharing'));
+      return refresh();
+    }
+    if(action==='forget'){
+      if(confirm('Forget your membership? This browser will lose access. A host cannot recover access without the original browser.')){
+        localStorage.removeItem(authKey);location.reload();
+      }
+      return;
+    }
+    if(action==='invite'){
+      const r=await mutate('invite');
+      if(r){
+        link=base+'?v=3#join='+r.invite;
+        if(el('inviteTools')){el('inviteTools').hidden=false;el('roomLink').value=link}
+      }
+      return;
+    }
+    if(action==='copyLink'){
+      try{await navigator.clipboard.writeText(link);b.textContent='Copied'}
+      catch{el('roomLink').select();notice('Copy the selected link.')}
+      return;
+    }
+    if(action==='shareLink'){
+      try{
+        if(navigator.share)await navigator.share({title:'Join our dinner plan',text:'Join our dinner plan',url:link});
+        else window.open('https://wa.me/?text='+encodeURIComponent('Join our dinner plan '+link),'_blank','noopener,noreferrer');
+      }catch(e){if(e.name!=='AbortError')notice('You can copy the link instead.')}
+      return;
+    }
+    if(action==='attendance'&&isCurrent())return mutate(action,{eating:!mine().eating});
+    if(action==='finish'&&confirm('Close voting for today? Attendance and the menu will be locked. You still choose when to send the WhatsApp message.'))return mutate('finish');
+    const prompt={remove:'Remove this member and their access?',leave:'Leave this household and lose access?',delete:'Delete this shared household for everyone? This can’t be undone.'}[action];
+    if(prompt&&confirm(prompt))await mutate(action,{id:b.dataset.id});
+  }
+  function init(){
+    const match=location.hash.match(/^#join=([0-9a-f]{32}\.[0-9a-f]{32})$/);
+    if(match)history.replaceState(null,'',location.pathname);
+    window.addEventListener('hashchange',()=>{
+      const found=location.hash.match(/^#join=([0-9a-f]{32}\.[0-9a-f]{32})$/);
+      if(found){history.replaceState(null,'',location.pathname);join(found[1])}
+    });
+    const saved=session();
+    if(saved?.enabled){
+      credentials=saved;
+      el('connection').hidden=false;
+      el('connection').textContent='Opening your shared household…';
+      refresh();
+    }else if(saved)el('connect').querySelector('span').textContent='Open shared household';
+    if(match)join(match[1]);
+    el('refreshHouse').onclick=refresh;
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-room]');
+      if(b)act(b);
+    });
+    el('sharing').addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(e.target.id==='timeForm'){
+        const res=await mutate('time',{time:el('deadline').value});
+        if(res){closeModal(el('sharing'));toast('Cutoff saved')}
+      }else await signUp(e.target.id==='joinHome'?'join':'create');
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden||!credentials)return;
+      if(state&&Date.now()-updated>30000){healthy=false;renderButtons()}
+      refresh();
+    });
+    window.addEventListener('online',refresh);
+    window.addEventListener('offline',()=>{if(credentials)connectionProblem({})});
+    window.addEventListener('storage',e=>{if(e.key===authKey)location.reload()});
+    setInterval(()=>{
+      if(document.hidden||!credentials)return;
+      if(state){
+        clock();
+        rollover();
+      }
+      if(Date.now()-lastAttempt>=12000)refresh();
+    },1000);
+  }
+  return {get active(){return Boolean(state)},get ready(){return isCurrent()},get state(){return state},
+    init,localSave,refresh,rollover,manage,plate,people,vote,voteButton,voted,canSend,pendingMessage};
+})();

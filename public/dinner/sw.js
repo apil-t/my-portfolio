@@ -1,8 +1,12 @@
 const name='aaj-kya-'+self.registration.scope;
-const version=name+'-v2.1';
-const urls=['./styles.css','./app.js','./photos/food-0.webp','./photos/food-1.webp','./photos/food-2.webp','./photos/food-3.webp','./','./vendor/lamejs.iife.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
+const version=name+'-v3.0';
+const urls=['./styles.css?v=3','./app.js?v=3','./shared.js?v=3','./photos/food-0.webp','./photos/food-1.webp','./photos/food-2.webp','./photos/food-3.webp','./','./vendor/lamejs.iife.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(version).then(cache=>cache.addAll(urls)));
+  event.waitUntil((async()=>{
+    const cache=await caches.open(version);
+    await cache.addAll(urls.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{

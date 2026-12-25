@@ -14,7 +14,7 @@
 <title>Aaj kya? · Today’s dinner</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute; width:0; height:0"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7.5 9 7.5v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
@@ -55,6 +55,7 @@
  </div>
 </header>
 <main>
+ <div id="connection" role="status" hidden></div>
  <section id="today" aria-labelledby="todayTitle">
   <div class="heading row"><h1 id="todayTitle">Today’s dinner</h1><time id="date"></time></div>
   <div class="layout">
@@ -69,6 +70,13 @@
 </g></svg>
      <div class="row"><h2>Who’s eating?</h2><span id="count"></span></div>
      <div id="people" class="wrap"></div>
+     <button id="connect" class="link soft" data-room="connect"><svg class="ic" aria-hidden="true"><use href="#i-guests"/></svg><span>Plan with roommates</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </section>
+    <section id="voting" hidden>
+      <div class="cutoff"><div><strong id="cutLabel"></strong><small id="syncState"></small></div><button id="refreshHouse" class="icon" aria-label="Refresh votes" title="Refresh votes"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg></button></div>
+      <div class="row"><h2>Household picks</h2><button class="link" data-view="dishes"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Pick dishes</button></div>
+      <div id="ballot"></div>
+      <p id="rule"></p>
     </section>
     <div class="row ideasHead"><h2>Dinner ideas</h2><button id="shuffle" class="link"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>Shuffle</button></div>
     <p id="skipNote" hidden>You can send Didi a message to skip dinner, or tap a name to include someone.</p>
@@ -84,8 +92,10 @@
    <div id="side">
     <section id="menu" class="menu">
      <div class="row headingMenu"><h2 id="menuTitle">Tonight’s menu</h2><button id="closeMenu" class="icon" aria-label="Close review" data-close><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button><button id="editMenu" class="link" data-view="dishes"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add dish</button></div>
+     <p id="plateState" hidden></p>
      <div id="plate" class="wrap" aria-label="Selected dishes"></div>
      <div class="row roti"><span>Total rotis</span><div class="step"><button aria-label="One fewer roti" id="fewer"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="rotis"></output><button id="more" aria-label="One more roti"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+     <div id="finishRow" hidden></div>
      <div id="instructions">
       <h3>Instructions for Didi</h3>
       <div class="wrap prefs"><button id="oil"><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg>Less oil</button><button id="chilli"><svg class="ic" aria-hidden="true"><use href="#i-chilli"/></svg>Less chilli</button></div>
@@ -120,6 +130,13 @@
 </main>
 <dialog id="tray" aria-labelledby="menuTitle"></dialog>
 <dialog id="info" aria-labelledby="infoTitle"><div id="details"></div></dialog>
+<dialog id="sharing" aria-labelledby="sharingTitle">
+  <div class="sharingBox">
+    <div class="row"><h2 id="sharingTitle">Shared household</h2><button type="button" data-close class="icon" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div id="sharingBody"></div>
+    <p id="sharingError" role="alert"></p>
+  </div>
+</dialog>
 <dialog id="house" aria-labelledby="houseTitle">
  <form id="houseForm">
   <div class="row"><h2 id="houseTitle">Your household</h2><button type="button" class="icon" aria-label="Close settings" data-close><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -129,8 +146,8 @@
   <p id="nameTip">Separate names with commas. Tap a name on Today to include or skip them.</p>
   <label>People visiting tonight</label>
   <div class="step"><button type="button" id="guestDown" aria-label="Remove guest"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="guests">0</output><button type="button" id="guestUp" aria-label="Add guest"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
-  <p>These settings stay in this browser. Roommates can’t update them from their phones.</p>
-  <button class="primary wide">Save household</button>
+  <p>These solo settings stay on this device.</p>
+  <button class="primary wide">Save household</button><button type="button" class="link wide" data-room="connect">Shared household <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
  </form>
 </dialog>
 <dialog id="custom" aria-labelledby="customTitle">
@@ -143,5 +160,5 @@
  </form>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="vendor/lamejs.iife.js"></script><script src="app.js"></script>
+<script src="vendor/lamejs.iife.js"></script><script src="shared.js?v=3"></script><script src="app.js?v=3"></script>
 </body></html>

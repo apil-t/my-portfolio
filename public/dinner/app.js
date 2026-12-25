@@ -71,7 +71,9 @@ const defaults={date:day(), home:'Our flat',names:['Me','Roommate'],absent:[],gu
 let data;
 try{data=JSON.parse(localStorage.getItem(key))}catch{}
 if(!Array.isArray(data?.menu?.items)||!Array.isArray(data?.names)) data=structuredClone(defaults);
-const menu=data.menu;
+const solo=data;
+let menu=data.menu;
+const room=window.DinnerRoom;
 let view='today', diet='All', cat=-1, recState='idle', recording=null, audioURL, recorder, timer, take=0, toastTimer;
 const status=msg=>el('status').textContent=msg;
 function toast(msg){
@@ -80,13 +82,16 @@ function toast(msg){
   toastTimer=setTimeout(()=>el('toast').textContent='',2400);
 }
 function persist(){
-  try{localStorage.setItem(key,JSON.stringify(data))}
+  try{
+    if(room.active) room.localSave();
+    else localStorage.setItem(key,JSON.stringify(solo));
+  }
   catch{status('Browser storage is unavailable. Changes will clear when you reload.')}
 }
 const allFoods=()=>[...dishes,...data.custom];
 const lookup=id=>dishes[id-1]||sides.find(d=>d.id===id)||data.custom.find(d=>d.id===id);
-const selected=id=>id===37?menu.rotis>0:menu.items.includes(id);
-const headcount=()=>data.names.filter(n=>!data.absent.includes(n)).length+data.guests;
+const selected=id=>room.active?room.voted(id):id===37?menu.rotis>0:menu.items.includes(id);
+const headcount=()=>room.active?room.state.result.people:data.names.filter(n=>!data.absent.includes(n)).length+data.guests;
 const menuIds=()=>menu.rotis?[...menu.items,37]:[...menu.items];
 function photo(id){
   if(id>48)return '<span class="photo custom" aria-hidden="true">'+icon('bowl')+'</span>';
@@ -104,6 +109,7 @@ function humanList(list,hi){
   return list.slice(0,-1).join(', ')+(hi?' और ':' aur ')+list.at(-1);
 }
 function message(){
+  if(room.active && (room.state.result.reason==='empty'||!room.ready))return '';
   const hi=data.lang==='hi',count=headcount();
   if(!count) return hi?'दीदी, आज रात खाना नहीं बनाना है। धन्यवाद!':'Didi, aaj raat khana nahi banana hai. Thank you!';
   const names=menu.items.map(lookup).filter(Boolean).map(d=>hi&&d.hi?d.hi:d.name);
@@ -116,6 +122,7 @@ function message(){
   return [text,low?low+(hi?' थोड़ा कम रखिएगा।':' thoda kam rakhiyega.'):'',menu.notes.trim()].filter(Boolean).join('\n');
 }
 function remember(){
+  if(room.active)return;
   if(!headcount()||!message())return;
   data.last={items:[...menu.items],rotis:menu.rotis};
   persist();renderButtons();
@@ -139,6 +146,7 @@ function adjustForCount(){
   if(!menu.manual && menu.rotis>0) menu.rotis=Math.max(1,headcount())*2;
 }
 function toggle(id){
+  if(room.active)return room.vote([id]);
   const was=selected(id);
   if(id===37){menu.rotis=was?0:Math.max(1,headcount())*2;menu.manual=false}
   else if(was)menu.items=menu.items.filter(n=>n!==id);
@@ -147,6 +155,7 @@ function toggle(id){
   if(view!=='today'&&!el('tray').open)toast(lookup(id).name+(was?' removed':' added to dinner'));
 }
 function renderPeople(){
+  if(room.active)return room.people();
   el('homeName').textContent=data.home;
   el('count').textContent=headcount()?headcount()+' of '+(data.names.length+data.guests):'No dinner tonight';
   for(const target of ['goals','ideas','shuffle','editMenu'])el(target).hidden=!headcount();
@@ -161,21 +170,34 @@ function renderIdeas(){
   document.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.goal===data.goal));
   el('ideas').innerHTML=data.shown.map(index=>{
     const pair=combinations[index],a=lookup(pair[0]),b=lookup(pair[1]);
-    const active=menuIds().length===pair.length&&pair.every(selected);
+    const active=(room.active||menuIds().length===pair.length)&&pair.every(selected);
     return '<button class="combo" data-combo="'+index+'" aria-pressed="'+active+'">'+photo(a.id)+
     '<span><span class="comboTitle">'+a.name+' &amp; '+b.name+'</span><span class="hindi" lang="hi">'+a.hi+' और '+b.hi+'</span>'+tags(a)+'</span>'+
     '<span class="dot">'+icon('check')+'</span></button>';
   }).join('');
 }
 function renderPlate(){
-  document.querySelectorAll('.amount').forEach(n=>n.textContent=headcount()?menuIds().length:0);
+  const picked=headcount()?menuIds():[];
+  for(const btn of document.querySelectorAll('button.review')){
+    btn.querySelector('.amount').textContent=picked.length;
+    let thumbs=btn.querySelector('.reviewThumbs');
+    if(!thumbs){
+      thumbs=document.createElement('span');
+      thumbs.className='reviewThumbs';
+      btn.prepend(thumbs);
+    }
+    thumbs.innerHTML=picked.slice(0,2).map(photo).join('');
+    btn.setAttribute('aria-label','Review menu'+(picked.length?' · '+picked.map(id=>lookup(id)?.name).join(', '):''));
+  }
+  if(room.active)room.plate();else{
   el('plate').innerHTML=!headcount()?'<button class="link" data-view="today">Everyone is skipping · Change</button>':
-    menu.items.map(id=>'<button class="item" aria-label="Remove '+esc(lookup(id).name)+'" data-toggle="'+id+'">'+esc(lookup(id).name)+icon('close')+'</button>').join('');
+    menuIds().map(id=>'<button class="item pictured" aria-label="Remove '+esc(lookup(id).name)+'" data-toggle="'+id+'">'+photo(id)+esc(lookup(id).name)+icon('close')+'</button>').join('');
   if(el('tray').open&&headcount())el('plate').insertAdjacentHTML('beforeend','<button class="link" data-view="dishes">'+icon('plus')+'Add dish</button>');
   if(headcount()&&menuIds().length)el('plate').insertAdjacentHTML('beforeend','<button class="clear" data-clear>Clear</button>');
   document.querySelector('.roti').hidden=!headcount();
+  }
   el('rotis').value=menu.rotis;
-  el('fewer').disabled=!menu.rotis;
+  el('fewer').disabled=!menu.rotis||(room.active&&menu.rotis===1);
   el('more').disabled=menu.rotis>=60;
   el('instructions').hidden=!headcount()&&!recording&&recState==='idle';
   for(const id of ['oil','chilli'])el(id).setAttribute('aria-pressed',menu[id]);
@@ -188,19 +210,19 @@ function canShareAudio(){
   try{return navigator.canShare({files:[recording]})}catch{return false}
 }
 function renderButtons(){
-  const text=message(),busy=recState!=='idle',canShare=canShareAudio();
+  const text=message(),busy=recState!=='idle',canShare=canShareAudio(),ok=!room.active||room.canSend();
   const wa=el('whatsapp');
-  el('message').textContent=text||'Choose a dish or add rotis to prepare the message.';
+  el('message').textContent=text||(room.active?room.pendingMessage():'Choose a dish or add rotis to prepare the message.');
   el('message').lang=text&&data.lang==='hi'?'hi':'en-IN';
-  el('copy').disabled=!text;
-  el('repeat').hidden=!data.last||(menu.rotis===data.last.rotis && menu.items.join('|')===data.last.items.join('|'));
-  if(text&&!busy)wa.href='https://wa.me/?text='+encodeURIComponent(text);
+  el('copy').disabled=!text||!ok;
+  el('repeat').hidden=room.active||!data.last||(menu.rotis===data.last.rotis && menu.items.join('|')===data.last.items.join('|'));
+  if(text&&!busy&&ok)wa.href='https://wa.me/?text='+encodeURIComponent(text);
   else wa.removeAttribute('href');
-  wa.setAttribute('aria-disabled',String(!text||busy));
+  wa.setAttribute('aria-disabled',String(!text||busy||!ok));
   el('waText').textContent=recording?'Open text only in WhatsApp':'Open in WhatsApp';
   wa.classList.toggle('secondary',canShare);
   el('share').hidden=!canShare;
-  el('share').disabled=!text||busy;
+  el('share').disabled=!text||busy||!ok;
   el('clip').hidden=!recording;
   el('record').hidden=!!recording;
   el('record').disabled=busy&&recState!=='live';
@@ -208,12 +230,12 @@ function renderButtons(){
   el('micText').textContent={idle:'Record voice note',pending:'Waiting for mic…',live:'Stop recording',saving:'Preparing audio…'}[recState];
   if(!busy)el('timer').textContent='30s max';
   el('tip').textContent=busy?'Finish recording before opening WhatsApp.':
-    !text?'':!headcount()?'This tells Didi to skip dinner.':
+    !ok?room.pendingMessage():!text?'':!headcount()?'This tells Didi to skip dinner.':
     !recording?'Choose the chat and tap send.':
     canShare?'Select WhatsApp and check that both text and audio appear.':'Save the audio file to attach it in WhatsApp.';
 }
 function render(){
-  el('date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  el('date').textContent=new Date(room.active?room.state.now:Date.now()).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',...(room.active?{timeZone:'Asia/Kolkata'}:{})});
   renderPeople();
   renderIdeas();
   renderPlate();
@@ -225,6 +247,7 @@ function favorite(id){
   return '<button class="heart" data-save="'+id+'" aria-pressed="'+saved+'" aria-label="Save '+esc(lookup(id).name)+'">'+icon('heart')+'</button>';
 }
 function dishButton(id,large=false){
+  if(room.active)return room.voteButton(id,large);
   const active=selected(id);
   return '<button class="'+(large?'primary wide':'toggle')+'" data-toggle="'+id+'" aria-label="'+(active?'Remove ':'Add ')+esc(lookup(id).name)+'" aria-pressed="'+active+'">'+icon(active?'check':'plus')+(active?(large?'Remove from menu':'Added'):(large?'Add to dinner':'Add'))+'</button>';
 }
@@ -237,7 +260,7 @@ function dishCard(d){
 }
 function renderCatalog(){
   const saved=view==='saved',q=el('query').value.trim().toLocaleLowerCase();
-  const source=saved?data.saved.map(lookup).filter(Boolean):[...catalogOrder,...data.custom];
+  const source=saved?data.saved.map(lookup).filter(Boolean):[...catalogOrder,...(room.active?sides:[]),...data.custom];
   const result=source.filter(d=>(cat===-1||cat===d.cat)&&(diet==='All'||diet===d.diet)&&
     [d.name,d.hi,...d.ing,...d.tags,d.id===37?'chapati phulka':''].some(x=>x.toLocaleLowerCase().includes(q)));
   el('libraryTitle').textContent=saved?'Saved dishes':'Explore dishes';
@@ -306,6 +329,8 @@ function changeView(next){
   window.scrollTo(0,0);
 }
 function showModal(id){
+  if(room.active&&id==='house')return room.manage();
+  if(room.active&&id==='tray')room.refresh();
   if(id==='house'){
     el('houseName').value=data.home;el('names').value=data.names.join(', ');updateGuests(data.guests);
   }
@@ -363,7 +388,7 @@ el('categories').addEventListener('scroll',updateScrollHint);
 window.addEventListener('resize',updateScrollHint);
 el('moreCats').onclick=()=>el('categories').scrollBy({left:el('categories').clientWidth*.72,behavior:'smooth'});
 el('reset').onclick=resetFilters;
-el('shuffle').onclick=()=>{nextIdeas();choose(data.shown[0]);render()};
+el('shuffle').onclick=()=>{nextIdeas();if(!room.active)choose(data.shown[0]);render()};
 el('repeat').onclick=()=>{menu.items=[...data.last.items];menu.rotis=data.last.rotis;menu.manual=true;render()};
 for(const id of ['fewer','more'])el(id).onclick=()=>{menu.rotis+=id==='more'?1:-1;menu.manual=true;render()};
 for(const id of ['oil','chilli'])el(id).onclick=()=>{menu[id]=!menu[id];renderPlate();persist()};
@@ -395,7 +420,7 @@ document.addEventListener('click',e=>{
     nextIdeas(true);
     render();return;
   }
-  if(x.combo){choose(+x.combo);render();return}
+  if(x.combo){if(room.active)return room.vote(combinations[+x.combo]);choose(+x.combo);render();return}
   if(x.person){
     const name=data.names[+x.person];
     if(data.absent.includes(name))data.absent=data.absent.filter(n=>n!==name);
@@ -434,7 +459,7 @@ for(const modal of document.querySelectorAll('dialog')){
 el('tray').addEventListener('close',positionPanels);
 mobile.addEventListener('change',positionPanels);
 el('copy').onclick=async()=>{
-  if(refreshDay()||!message())return;
+  if(refreshDay()||!message()||(room.active&&!room.canSend()))return;
   let copied=false;
   try{await navigator.clipboard.writeText(message());copied=true}
   catch{
@@ -449,9 +474,10 @@ el('copy').onclick=async()=>{
   }else el('tip').textContent='Select the message and use Copy on your device.';
 };
 el('whatsapp').onclick=e=>{
-  if(refreshDay()||!message()||recState!=='idle')e.preventDefault();else remember();
+  if(refreshDay()||!message()||recState!=='idle'||(room.active&&!room.canSend()))e.preventDefault();else remember();
 };
 function refreshDay(){
+  if(room.active)return room.rollover();
   if(data.date===day())return false;
   discard();
   if(headcount()&&menuIds().length){
@@ -476,6 +502,7 @@ function start(){
   setInterval(refreshDay,30000);
   if(!refreshDay())render();
   changeView('today');
+  room.init();
   if(['https:','http:'].includes(location.protocol)){
     if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
@@ -607,7 +634,7 @@ el('record').onclick = async () => {
   }
 };
 el('share').onclick=async () => {
-  if(refreshDay() || !recording || !message()) return;
+  if(refreshDay() || !recording || !message() || (room.active&&!room.canSend())) return;
   try {
     await navigator.share({files:[recording], text:message()});
     remember();
