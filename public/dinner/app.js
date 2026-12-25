@@ -59,7 +59,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const day=()=>new Date().toDateString();
 const mobile=matchMedia('(max-width:860px)');
 const key='aaj-kya.v2';
-const sides=[{id:47,name:'Dahi',hi:'दही',diet:'Veg',tags:[],ing:['curd']},{id:48,name:'Chawal',hi:'चावल',diet:'Veg',tags:[],ing:['rice']}];
+const sides=[{id:47,cat:8,name:'Dahi',hi:'दही',diet:'Veg',tags:[],ing:['curd']},{id:48,cat:8,name:'Chawal',hi:'चावल',diet:'Veg',tags:[],ing:['rice']}];
 const combinations=[
  [1,33],[18,37],[31,47],[5,48],[10,37],[16,37],[6,33],[8,37],[30,47],[3,48],[19,37],[32,47],
  [11,37],[17,33],[4,48],[13,37],[7,48],[14,37],[22,37],[38,47],[2,33],[15,37],[42,47],[21,37],[40,47]
@@ -67,10 +67,18 @@ const combinations=[
 const featured=[1,5,16,18,7,3,10,8];
 const catalogOrder=[...featured.map(id=>dishes[id-1]),...dishes.filter(d=>!featured.includes(d.id))];
 const defaults={date:day(), home:'Our flat',names:['Me','Roommate'],absent:[],guests:0,lang:'en',saved:[],custom:[],recent:[],last:null,
-  menu:{items:[1,33],rotis:0,manual:false,notes:'',oil:false,chilli:false},goal:'all',shown:[0,1,2],start:0};
+  menu:{items:[],rotis:0,manual:false,notes:'',oil:false,chilli:false},goal:'all',shown:[0,1,2],start:0};
 let data;
 try{data=JSON.parse(localStorage.getItem(key))}catch{}
 if(!Array.isArray(data?.menu?.items)||!Array.isArray(data?.names)) data=structuredClone(defaults);
+// Retire an untouched draft saved by the old first-run screen. Preserve custom menus.
+if(!data.emptyStart&&data.menu.items.join(',')==='1,33'&&!data.menu.manual&&!data.menu.rotis&&
+   !data.menu.notes&&!data.menu.oil&&!data.menu.chilli&&!data.last&&!data.recent?.length&&
+   !data.saved?.length&&!data.custom?.length&&!data.guests&&!data.absent?.length&&
+   data.home===defaults.home&&data.names.join()===defaults.names.join()&&data.shown?.join()==='0,1,2'){
+  data.menu.items=[];
+}
+data.emptyStart=true;
 const solo=data;
 let menu=data.menu;
 const room=window.DinnerRoom;
@@ -115,11 +123,21 @@ function message(){
   const names=menu.items.map(lookup).filter(Boolean).map(d=>hi&&d.hi?d.hi:d.name);
   if(menu.rotis)names.push(menu.rotis+(hi?(menu.rotis===1?' रोटी':' रोटियाँ'):' roti'));
   if(!names.length)return '';
+  const r=room.active?room.state.result:null;
   const items=humanList(names,hi);
   const low=humanList([menu.oil&&(hi?'तेल':'Tel'),menu.chilli&&(hi?'मिर्च':menu.oil?'mirch':'Mirch')].filter(Boolean),hi);
   const text=hi?'दीदी, आज रात '+count+(count===1?' व्यक्ति':' लोगों')+' के लिए '+items+' बना दीजिए।'
     :'Didi, aaj raat '+count+(count===1?' person':' logon')+' ke liye '+items+' bana dijiye.';
-  return [text,low?low+(hi?' थोड़ा कम रखिएगा।':' thoda kam rakhiyega.'):'',menu.notes.trim()].filter(Boolean).join('\n');
+  let request=text;
+  if(r?.separate && r.extraMain){
+    const main=lookup(r.main),veg=lookup(r.extraMain),regular=count-r.separate;
+    const side=menu.items.find(id=>id!==r.main&&id!==r.extraMain);
+    const sideText=side?(hi?lookup(side).hi:lookup(side).name):menu.rotis?menu.rotis+(hi?(menu.rotis===1?' रोटी':' रोटियाँ'):' roti'):'';
+    request=hi
+      ? 'दीदी, आज रात '+count+' लोगों के लिए खाना बना दीजिए।\n'+main.hi+' '+regular+' के लिए और '+veg.hi+' '+r.separate+' के लिए अलग से शाकाहारी बना दीजिए।'+(sideText?'\nसाथ में '+sideText+' बना दीजिए।':'')
+      : 'Didi, aaj raat '+count+' logon ke liye khana bana dijiye.\n'+main.name+' '+regular+' ke liye aur '+veg.name+' '+r.separate+' ke liye alag se veg bana dijiye.'+(sideText?'\nSaath mein '+sideText+' bana dijiye.':'');
+  }
+  return [request,low?low+(hi?' थोड़ा कम रखिएगा।':' thoda kam rakhiyega.'):'',menu.notes.trim()].filter(Boolean).join('\n');
 }
 function remember(){
   if(room.active)return;
@@ -147,6 +165,7 @@ function adjustForCount(){
 }
 function toggle(id){
   if(room.active)return room.vote([id]);
+  if(!headcount()&&!selected(id)){changeView('today');toast('Select someone who’s eating first.');return}
   const was=selected(id);
   if(id===37){menu.rotis=was?0:Math.max(1,headcount())*2;menu.manual=false}
   else if(was)menu.items=menu.items.filter(n=>n!==id);
@@ -179,17 +198,22 @@ function renderIdeas(){
 function renderPlate(){
   const picked=headcount()?menuIds():[];
   for(const btn of document.querySelectorAll('button.review')){
-    btn.querySelector('.amount').textContent=picked.length;
+    const voting=room.active&&!room.state.locked;
+    const caption=voting?room.progress():picked.length?'Review ('+picked.length+')':'Review';
+    btn.querySelector('.reviewText').textContent=caption;
+    btn.classList.toggle('polling',voting);
     let thumbs=btn.querySelector('.reviewThumbs');
     if(!thumbs){
       thumbs=document.createElement('span');
       thumbs.className='reviewThumbs';
       btn.prepend(thumbs);
     }
-    thumbs.innerHTML=picked.slice(0,2).map(photo).join('');
-    btn.setAttribute('aria-label','Review menu'+(picked.length?' · '+picked.map(id=>lookup(id)?.name).join(', '):''));
+    thumbs.innerHTML=picked.slice(0,voting?1:2).map(photo).join('');
+    btn.setAttribute('aria-label','Review menu · '+caption+(picked.length?' · '+picked.map(id=>lookup(id)?.name).join(', '):''));
   }
   if(room.active)room.plate();else{
+  el('plateState').hidden=Boolean(picked.length)||!headcount();
+  el('plateState').textContent='Choose a dinner idea or add a dish to start your menu.';
   el('plate').innerHTML=!headcount()?'<button class="link" data-view="today">Everyone is skipping · Change</button>':
     menuIds().map(id=>'<button class="item pictured" aria-label="Remove '+esc(lookup(id).name)+'" data-toggle="'+id+'">'+photo(id)+esc(lookup(id).name)+icon('close')+'</button>').join('');
   if(el('tray').open&&headcount())el('plate').insertAdjacentHTML('beforeend','<button class="link" data-view="dishes">'+icon('plus')+'Add dish</button>');
@@ -199,7 +223,9 @@ function renderPlate(){
   el('rotis').value=menu.rotis;
   el('fewer').disabled=!menu.rotis||(room.active&&menu.rotis===1);
   el('more').disabled=menu.rotis>=60;
-  el('instructions').hidden=!headcount()&&!recording&&recState==='idle';
+  const ready=!room.active||room.ready;
+  el('instructions').hidden=(!headcount()||!picked.length||!ready)&&!recording&&recState==='idle';
+  el('privateNote').hidden=!room.active||el('instructions').hidden;
   for(const id of ['oil','chilli'])el(id).setAttribute('aria-pressed',menu[id]);
   for(const id of ['en','hi'])el(id).setAttribute('aria-pressed',data.lang===id);
   if(el('notes').value!==menu.notes) el('notes').value=menu.notes;
@@ -212,6 +238,7 @@ function canShareAudio(){
 function renderButtons(){
   const text=message(),busy=recState!=='idle',canShare=canShareAudio(),ok=!room.active||room.canSend();
   const wa=el('whatsapp');
+  el('sendTools').hidden=!text;
   el('message').textContent=text||(room.active?room.pendingMessage():'Choose a dish or add rotis to prepare the message.');
   el('message').lang=text&&data.lang==='hi'?'hi':'en-IN';
   el('copy').disabled=!text||!ok;
@@ -234,13 +261,26 @@ function renderButtons(){
     !recording?'Choose the chat and tap send.':
     canShare?'Select WhatsApp and check that both text and audio appear.':'Save the audio file to attach it in WhatsApp.';
 }
+function rememberFocus(){
+  const origin=document.activeElement;
+  if(!origin?.matches('button'))return ()=>{};
+  const field=['combo','toggle','person','save','detail','room'].find(k=>origin.dataset[k]!=null);
+  if(!field)return ()=>{};
+  const container=origin.closest('#ballot,#plate,#cards,#people,#ideas,dialog')||document;
+  return ()=>{
+    if(origin.isConnected||!container.isConnected)return;
+    const dest=container.querySelector('[data-'+field+'="'+CSS.escape(origin.dataset[field])+'"]');
+    if(dest)dest.focus({preventScroll:true});
+  };
+}
 function render(){
+  const restore=rememberFocus();
   el('date').textContent=new Date(room.active?room.state.now:Date.now()).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',...(room.active?{timeZone:'Asia/Kolkata'}:{})});
   renderPeople();
   renderIdeas();
   renderPlate();
   if(view!=='today')renderCatalog();
-  persist();
+  persist();restore();
 }
 function favorite(id){
   const saved=data.saved.includes(id);
@@ -259,14 +299,18 @@ function dishCard(d){
    '<div class="cardFoot"><span>'+esc(d.kcal||d.diet)+'</span>'+dishButton(d.id)+'</div></article>';
 }
 function renderCatalog(){
+  const restore=rememberFocus();
   const saved=view==='saved',q=el('query').value.trim().toLocaleLowerCase();
   const source=saved?data.saved.map(lookup).filter(Boolean):[...catalogOrder,...(room.active?sides:[]),...data.custom];
-  const result=source.filter(d=>(cat===-1||cat===d.cat)&&(diet==='All'||diet===d.diet)&&
+  const result=source.filter(d=>(cat===-1||cat===d.cat||(room.active&&cat===7&&[33,37,47,48].includes(d.id)))&&(diet==='All'||diet===d.diet)&&
     [d.name,d.hi,...d.ing,...d.tags,d.id===37?'chapati phulka':''].some(x=>x.toLocaleLowerCase().includes(q)));
   el('libraryTitle').textContent=saved?'Saved dishes':'Explore dishes';
   document.querySelectorAll('[data-diet]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diet===diet));
   const cats=[...categories];
-  if(data.custom.length)cats.push('My dishes');
+  if(room.active)cats.push('Sides');else if(data.custom.length)cats.push('My dishes');
+  const info=el('catalogNote');
+  info.hidden=room.active?room.state.locked:!!headcount();
+  info.textContent=room.active?'Your diet · '+room.preference()+'. Change it in household settings.':'Choose who’s eating on Today before adding a dish.';
   if(el('categories').children.length!==cats.length+1){
     el('categories').innerHTML=['All dishes',...cats].map((name,k)=>'<button data-cat="'+(k-1)+'">'+esc(name)+'</button>').join('');
     updateScrollHint();
@@ -274,7 +318,7 @@ function renderCatalog(){
   document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.cat)===cat));
   const title=q?'Search results':cat!==-1?cats[cat]:diet!=='All'?diet+' dishes':saved?'Favourites':'All dishes';
   el('resultLabel').innerHTML=esc(title)+' <span>('+result.length+')</span>';
-  el('cards').innerHTML=result.map(dishCard).join('');
+  el('cards').innerHTML=result.map(dishCard).join('');restore();
   el('reset').hidden=!q&&diet==='All'&&cat===-1;
   el('empty').hidden=!!result.length;
   if(!result.length){
@@ -287,7 +331,7 @@ function showInfo(id,confirm=false){
   const serving=[23,24].includes(id)?'2 eggs':d.cat===5?'1 piece':id===42?'2 pieces':'a home-style serving';
   el('details').innerHTML=photo(id)+'<button data-close class="icon" aria-label="Close details">'+icon('close')+'</button>'+
    '<div class="infoBody"><h2 id="infoTitle">'+esc(d.name)+'</h2><span class="hindi" lang="hi">'+esc(d.hi)+'</span>'+tags(d)+
-   '<div class="detailLine"><strong>'+esc(d.diet)+'</strong>'+esc(categories[d.cat]||'My dishes')+'</div>'+
+   '<div class="detailLine"><strong>'+esc(d.diet)+'</strong>'+esc(d.cat===8?'Sides':categories[d.cat]||'My dishes')+'</div>'+
    (d.ing.length?'<p>Key ingredients include '+esc(humanList(d.ing,false).replace(' aur ',' and '))+'.</p>':'')+
    (d.kcal?'<p>'+esc(d.kcal)+' for '+serving+'. This estimate varies by recipe and portion.</p>':'')+
    dishButton(id,true)+(d.cat===7?'<button class="link wide" data-delete="'+id+'" data-confirm="'+confirm+'">'+(confirm?'Confirm deletion':'Delete custom dish')+'</button>':'')+'</div>';
@@ -375,7 +419,8 @@ el('customForm').onsubmit=e=>{
     data.custom.push(dish);
   }
   closeModal(el('custom'));
-  if(!selected(dish.id)) toggle(dish.id);else toast('Already on the menu');
+  if(!headcount())toast('Dish saved. Choose who’s eating before adding it.');
+  else if(!selected(dish.id))toggle(dish.id);else toast('Already on the menu');
   changeView('dishes');
   if(dish.cat===7){cat=7;renderCatalog();el('categories').scrollLeft=el('categories').scrollWidth}
 };
@@ -385,10 +430,16 @@ function updateScrollHint(){
   el('moreCats').hidden=c.scrollLeft+c.clientWidth>=c.scrollWidth-4;
 }
 el('categories').addEventListener('scroll',updateScrollHint);
+el('categories').addEventListener('focusin',e=>{
+  const shelf=el('categories'),area=shelf.getBoundingClientRect(),b=e.target.getBoundingClientRect();
+  const end=area.right-6;
+  if(b.right>end)shelf.scrollLeft+=b.right-end;
+  if(b.left<area.left+6)shelf.scrollLeft-=area.left+6-b.left;
+});
 window.addEventListener('resize',updateScrollHint);
 el('moreCats').onclick=()=>el('categories').scrollBy({left:el('categories').clientWidth*.72,behavior:'smooth'});
 el('reset').onclick=resetFilters;
-el('shuffle').onclick=()=>{nextIdeas();if(!room.active)choose(data.shown[0]);render()};
+el('shuffle').onclick=()=>{nextIdeas();render()};
 el('repeat').onclick=()=>{menu.items=[...data.last.items];menu.rotis=data.last.rotis;menu.manual=true;render()};
 for(const id of ['fewer','more'])el(id).onclick=()=>{menu.rotis+=id==='more'?1:-1;menu.manual=true;render()};
 for(const id of ['oil','chilli'])el(id).onclick=()=>{menu[id]=!menu[id];renderPlate();persist()};
@@ -486,8 +537,8 @@ function refreshDay(){
   }
   data.absent=[];data.guests=0;data.date=day();
   menu.notes='';menu.oil=menu.chilli=false;
-  nextIdeas();choose(data.shown[0]);render();
-  toast('New day. Review tonight’s suggestion.');
+  nextIdeas();menu.items=[];menu.rotis=0;menu.manual=false;render();
+  toast('New day. Choose tonight’s dinner.');
   return true;
 }
 function start(){

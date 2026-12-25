@@ -9,12 +9,19 @@
 <meta name="description" content="Pick tonight’s meal, count who’s eating and share the menu in Hindi or Hinglish.">
 <meta property="og:title" content="Aaj kya? · Dinner planner">
 <meta property="og:description" content="Choose from 46 home-style dishes and share the menu on WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://apil.live/dinner/dinner-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Aaj kya? Plan dinner together with dal tadka, palak paneer and paneer bhurji.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Aaj kya?">
 <title>Aaj kya? · Today’s dinner</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute; width:0; height:0"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7.5 9 7.5v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
@@ -29,6 +36,7 @@
 <symbol id="i-check" viewBox="0 0 24 24"><path stroke-width="2.5" d="m5 12 4 4L19 6"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 <symbol id="i-guests" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-2q0-5 7-5t7 5v2M16 4a3.5 3.5 0 0 1 0 6.5m2 3q4 1 4 5v1"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 4v6h-6m6 0a8 8 0 1 0-.9 6"/></symbol>
 <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h1c8 0 7 12 14 12h3m-3-3 3 3-3 3M3 18h1c3 0 4-2 5-3.5M14 9q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
 <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M2 11h20c-1 6-5 9-10 9S3 17 2 11ZM5 14h14m-11 7h8M7 8C4 6 9 5 7 3m5 5c-3-2 2-4 0-6m5 6c-3-2 2-3 0-5"/></symbol>
 <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M19 3c1 5 4 15-6 17a8 8 0 0 1-8-5C3 7 14 8 19 3ZM3 21l11-9"/></symbol>
@@ -48,10 +56,10 @@
    <button data-view="today"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg>Today</button>
    <button data-view="dishes"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Dishes</button>
    <button data-view="saved"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Saved</button>
-   <button class="review primary" data-open="tray"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span>Review (<b class="amount">2</b>)</span></button>
+   <button class="review primary" data-open="tray"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span class="reviewText">Review</span></button>
   </nav>
   <div class="end"><button id="houseButton" data-open="house"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span id="homeName">Our flat</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
-  <button class="review primary" data-open="tray"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span>Review (<b class="amount">2</b>)</span></button></div>
+  <button class="review primary" data-open="tray"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span class="reviewText">Review</span></button></div>
  </div>
 </header>
 <main>
@@ -73,7 +81,7 @@
      <button id="connect" class="link soft" data-room="connect"><svg class="ic" aria-hidden="true"><use href="#i-guests"/></svg><span>Plan with roommates</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
     </section>
     <section id="voting" hidden>
-      <div class="cutoff"><div><strong id="cutLabel"></strong><small id="syncState"></small></div><button id="refreshHouse" class="icon" aria-label="Refresh votes" title="Refresh votes"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg></button></div>
+      <div class="cutoff"><div><strong id="cutLabel"></strong><small id="syncState"></small></div><button id="refreshHouse" class="icon" aria-label="Refresh votes" title="Refresh votes"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
       <div class="row"><h2>Household picks</h2><button class="link" data-view="dishes"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Pick dishes</button></div>
       <div id="ballot"></div>
       <p id="rule"></p>
@@ -85,6 +93,7 @@
      <button data-goal="high protein"><svg class="ic" aria-hidden="true"><use href="#i-protein"/></svg>High protein</button>
      <button data-goal="light"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg>Light</button>
     </div>
+    <p class="contextNote" id="ideaHint" hidden>Tap an idea to vote for both dishes. Mains and sides win separately.</p>
     <div id="ideas" aria-label="Meal combinations"></div>
     <div class="row under"><button data-view="dishes" class="link">Explore all dishes <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button><button class="link soft" id="repeat" hidden>Use last meal</button></div>
     <div id="noteSlot"></div>
@@ -96,6 +105,7 @@
      <div id="plate" class="wrap" aria-label="Selected dishes"></div>
      <div class="row roti"><span>Total rotis</span><div class="step"><button aria-label="One fewer roti" id="fewer"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="rotis"></output><button id="more" aria-label="One more roti"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
      <div id="finishRow" hidden></div>
+     <p id="privateNote" class="contextNote" hidden>Roti quantities and notes only change the message on this phone.</p>
      <div id="instructions">
       <h3>Instructions for Didi</h3>
       <div class="wrap prefs"><button id="oil"><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg>Less oil</button><button id="chilli"><svg class="ic" aria-hidden="true"><use href="#i-chilli"/></svg>Less chilli</button></div>
@@ -105,17 +115,20 @@
       <p id="status" role="status"></p>
      </div>
      <div id="noteAnchor"></div>
+     <div id="sendTools">
      <div class="row msgHead"><h3>Message</h3><div class="lang" role="group" aria-label="Language"><button id="en">Hinglish</button><button id="hi" lang="hi">हिन्दी</button></div></div>
      <div class="preview"><p id="message" dir="auto" aria-live="polite"></p><button id="copy" class="icon" aria-label="Copy message" title="Copy message"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
      <button id="share" class="send" hidden>Share audio + menu <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
      <a id="whatsapp" class="send" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span id="waText">Open in WhatsApp</span></a>
      <p id="tip"></p>
+     </div>
     </section>
    </div>
   </div>
  </section>
  <section id="explore" hidden aria-labelledby="libraryTitle">
   <div class="heading row"><h1 id="libraryTitle">Explore dishes</h1><button class="link" data-open="custom"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New dish</button></div>
+  <p class="catalogNote" id="catalogNote" hidden></p>
   <div class="searchline">
    <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="query" placeholder="Search dishes or ingredients" autocomplete="off" aria-label="Search dishes or ingredients"></label>
    <div class="filters" id="diet" role="group" aria-label="Diet">
@@ -160,5 +173,5 @@
  </form>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="vendor/lamejs.iife.js"></script><script src="shared.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="vendor/lamejs.iife.js"></script><script src="shared.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>
