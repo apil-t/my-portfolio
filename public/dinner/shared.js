@@ -13,6 +13,33 @@ window.DinnerRoom=(()=>{
   const mine=()=>state.members.find(m=>m.id===state.me);
   const preference=()=>mine().diet||'Veg';
   const allowed=id=>preference()==='Non-Veg'||lookup(id).diet==='Veg'||(preference()==='Egg'&&lookup(id).diet==='Egg');
+  function pendingRoommates(){
+    if(!isCurrent()||!owner()||state.locked)return [];
+    const left=state.deadline-now();
+    if(left<=0||left>30*60000)return [];
+    const voters=new Set(state.choices.flatMap(c=>c.voters));
+    return state.members.filter(m=>m.eating&&m.id!==state.me&&!voters.has(m.id));
+  }
+  function reminderText(pending){
+    const names=new Intl.ListFormat('en-IN').format(pending.map(m=>m.name));
+    return 'Hey '+names+', please vote for dinner by '+closeAt(state.deadline)+' IST or mark yourself as skipping.\n'+base;
+  }
+  function updateActions(){
+    const pending=pendingRoommates(),n=pending.length;
+    el('remindRoom').hidden=!n;
+    el('reopenRoom').hidden=!isCurrent()||!owner()||!state.locked;
+    const label=el('remindRoom').querySelector('span');
+    const text='Remind '+n+' roommate'+(n===1?'':'s')+' on WhatsApp';
+    if(n&&label.textContent!==text)label.textContent=text;
+    if(!el('sharing').open||!el('reminderMessage'))return;
+    const preview=el('reminderMessage'),send=el('openReminder');
+    const draft=n?reminderText(pending):!isCurrent()?'Reconnect to check the latest votes.':
+      state.locked||now()>=state.deadline?'Voting has closed.':
+      state.deadline-now()>30*60000?'Reminders open 30 minutes before the cutoff.':'Everyone else has voted or is skipping.';
+    if(preview.textContent!==draft)preview.textContent=draft;
+    send.hidden=!n;
+    el('reminderHint').hidden=!n;
+  }
   function progress(){
     const voting=state.members.filter(m=>m.eating);
     const voted=new Set(state.choices.flatMap(c=>c.voters));
@@ -37,7 +64,7 @@ window.DinnerRoom=(()=>{
   function localSave(){
     if(!state)return;
     const {saved,lang,goal,start,shown,menu:draft}=data;
-    localStorage.setItem(localKey(),JSON.stringify({date:state.date,saved,lang,goal,start,shown,draft}));
+    localStorage.setItem(localKey(),JSON.stringify({date:state.date,people:state.result.people,saved,lang,goal,start,shown,draft}));
   }
   function readDraft(s){
     let local;
@@ -53,6 +80,7 @@ window.DinnerRoom=(()=>{
       data.goal=local.goal;
       data.start=local.start;
       Object.assign(menu,local.draft);
+      if(local.people!=null&&local.people!==s.result.people)menu.manual=false;
     }
   }
   function accept(s){
@@ -68,6 +96,9 @@ window.DinnerRoom=(()=>{
     }
     state=s;
     if(!refreshUI){clock();return}
+    if(!reset&&previous.locked&&!s.locked&&s.reopened){
+      toast('Voting reopened. Check attendance and votes.');
+    }
     data.home=s.home;
     const ids=s.result.dishes;
     const people=s.result.people;
@@ -133,6 +164,31 @@ window.DinnerRoom=(()=>{
     }catch(e){if(current===credentials)connectionProblem(e)}
     finally{loading=false}
   }
+  // Re-read immediately before handing a draft to another app. A poll may be up to 12 seconds old.
+  async function syncForSharing(){
+    if(!credentials||sending)return false;
+    const current=credentials;
+    setBusy(true);
+    try{
+      const r=await api('read');
+      if(credentials!==current)return false;
+      accept(r.state);
+      return isCurrent();
+    }catch(e){
+      if(current===credentials)connectionProblem(e);
+      return false;
+    }finally{setBusy(false)}
+  }
+  async function verifyMenu(){
+    if(!canSend())return false;
+    const before=JSON.stringify(state.result),day=state.date;
+    const fresh=await syncForSharing();
+    if(!fresh||!canSend()||day!==state.date||before!==JSON.stringify(state.result)){
+      notice(fresh?'Dinner changed. Review it again before sharing.':'Reconnect to confirm the final menu.');
+      return false;
+    }
+    return true;
+  }
   function setBusy(value){
     sending=value;
     document.body.classList.toggle('roomBusy',value);
@@ -170,7 +226,8 @@ window.DinnerRoom=(()=>{
     const min=Math.max(0,Math.ceil(remaining/60000)),sec=Math.max(0,Math.ceil(remaining/1000));
     const left=remaining<=60000?sec+'s':min>=60?Math.floor(min/60)+'h '+min%60+'m':min+'m';
     const closed=state.locked;
-    const title=closed?'Voting closed at '+closeAt(state.result.at):'Vote by '+closeAt(state.deadline);
+    const title=closed?'Voting closed at '+closeAt(state.result.at):(state.reopened?'Reopened until ':'Vote by ')+closeAt(state.deadline);
+    updateActions();
     const line=title+' IST · '+(closed?(state.result.reason==='empty'?'Pending':'Final'):remaining<=0?'Closing…':left+' left');
     if(lastRendered!==line||!el('cutLabel').textContent)el('cutLabel').textContent=line;
     lastRendered=line;
@@ -229,6 +286,7 @@ window.DinnerRoom=(()=>{
     else if(missing&&owner())button='<button class="primary wide" data-room="backup">Choose vegetarian main</button>';
     else if(owner()&&state.locked&&r.reason==='empty')button='<button class="link" data-room="manage">Extend cutoff</button>';
     else if(!state.locked&&r.reason==='open')button='<button class="link" data-view="dishes">View dishes '+icon('right')+'</button>';
+    if(isCurrent()&&state.locked&&owner())button+='<button class="link soft" data-room="reopen">Reopen voting</button>';
     el('finishRow').hidden=!button;
     el('finishRow').innerHTML=button;
   }
@@ -385,7 +443,7 @@ window.DinnerRoom=(()=>{
     if(action==='invite'){
       const r=await mutate('invite');
       if(r){
-        link=base+'?v=4#join='+r.invite;
+        link=base+'?v=5#join='+r.invite;
         if(el('inviteTools')){el('inviteTools').hidden=false;el('roomLink').value=link}
       }
       return;
@@ -400,6 +458,38 @@ window.DinnerRoom=(()=>{
         if(navigator.share)await navigator.share({title:'Join our dinner plan',text:'Join our dinner plan',url:link});
         else window.open('https://wa.me/?text='+encodeURIComponent('Join our dinner plan '+link),'_blank','noopener,noreferrer');
       }catch(e){if(e.name!=='AbortError')notice('You can copy the link instead.')}
+      return;
+    }
+    if(action==='remind'){
+      if(!pendingRoommates().length)return;
+      dialog('Remind roommates','<p id="reminderMessage" aria-live="polite"></p>'+
+        '<p id="reminderHint">Choose your household chat in WhatsApp, then tap Send. Only the names above are in the draft.</p>'+
+        '<button id="openReminder" data-room="openReminder" class="send">'+icon('wa')+'Open WhatsApp</button>');
+      updateActions();
+      await syncForSharing();
+      return;
+    }
+    if(action==='openReminder'){
+      const before=el('reminderMessage').textContent;
+      if(!await syncForSharing()||!b.isConnected||!el('sharing').open||b.hidden)return;
+      const pending=pendingRoommates();
+      if(!pending.length)return;
+      const draft=reminderText(pending);
+      if(before!==draft){notice('Votes changed. Check the updated reminder.');return}
+      location.assign('https://wa.me/?text='+encodeURIComponent(draft));
+      return;
+    }
+    if(action==='reopen'){
+      if(!owner()||!state.locked||!isCurrent())return;
+      const current=now(),latest=state.nextDay-60000;
+      if(current>=latest){alert('A new vote starts at midnight IST. It’s too late to reopen tonight.');return}
+      const timing=current<state.deadline?'The cutoff stays at '+closeAt(state.deadline)+' IST.':
+        current+15*60000>latest?'Voting will close at 11:59 PM IST before the daily reset.':
+        'You’ll have 15 more minutes to vote today.';
+      if(!confirm('Reopen voting? Everyone keeps their votes and can update attendance. '+timing+
+        '\n\nAlready messaged Didi? You’ll need to send the new menu too.'))return;
+      const result=await mutate('reopen');
+      if(result)changeView('today');
       return;
     }
     if(action==='attendance'&&isCurrent())return mutate(action,{eating:!mine().eating});
@@ -471,5 +561,5 @@ window.DinnerRoom=(()=>{
     },1000);
   }
   return {get active(){return Boolean(state)},get ready(){return isCurrent()},get state(){return state},
-    init,localSave,refresh,rollover,manage,plate,people,vote,voteButton,voted,canSend,pendingMessage,preference,progress};
+    init,localSave,refresh,rollover,manage,plate,people,vote,voteButton,voted,canSend,verifyMenu,pendingMessage,preference,progress};
 })();

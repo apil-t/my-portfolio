@@ -511,6 +511,7 @@ el('tray').addEventListener('close',positionPanels);
 mobile.addEventListener('change',positionPanels);
 el('copy').onclick=async()=>{
   if(refreshDay()||!message()||(room.active&&!room.canSend()))return;
+  if(room.active&&!await room.verifyMenu())return;
   let copied=false;
   try{await navigator.clipboard.writeText(message());copied=true}
   catch{
@@ -524,8 +525,12 @@ el('copy').onclick=async()=>{
     setTimeout(()=>{el('copy').innerHTML=icon('copy');renderButtons()},2000);
   }else el('tip').textContent='Select the message and use Copy on your device.';
 };
-el('whatsapp').onclick=e=>{
-  if(refreshDay()||!message()||recState!=='idle'||(room.active&&!room.canSend()))e.preventDefault();else remember();
+el('whatsapp').onclick=async e=>{
+  if(refreshDay()||!message()||recState!=='idle'){e.preventDefault();return}
+  if(!room.active){remember();return}
+  e.preventDefault();
+  const link=el('whatsapp').getAttribute('href');
+  if(link&&await room.verifyMenu()&&el('whatsapp').getAttribute('href')===link)location.assign(link);
 };
 function refreshDay(){
   if(room.active)return room.rollover();
@@ -686,6 +691,7 @@ el('record').onclick = async () => {
 };
 el('share').onclick=async () => {
   if(refreshDay() || !recording || !message() || (room.active&&!room.canSend())) return;
+  if(room.active&&(!await room.verifyMenu()||!recording))return;
   try {
     await navigator.share({files:[recording], text:message()});
     remember();

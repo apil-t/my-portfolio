@@ -409,3 +409,11 @@ dialog form p,.infoBody p{font-size:14px;color:var(--muted);margin-top:7px}
  .voteItem .toggle:disabled .ic,.cardFoot .toggle:disabled .ic{display:none}
  .dietFlag{font-size:11px}
 }
+
+/* Actions for the host */
+.roomAction{min-height:46px;width:100%;margin:0 0 12px;padding:9px 13px;color:var(--leaf);background:var(--sage);border:1px solid #ccdfd0;border-radius:13px}
+#remindRoom .ic{width:20px;height:20px}
+#reminderMessage{white-space:pre-wrap;overflow-wrap:anywhere;margin:17px 0;padding:15px;background:var(--sage);color:#244231;border-radius:14px;font-size:16px}
+#finishRow [data-room=reopen]{display:flex;min-height:44px;margin:7px auto 0}
+@media(min-width:861px){#reopenRoom{display:none}}
+@media(hover:hover){.roomAction:hover{background:#dcebdd}}
