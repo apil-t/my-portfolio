@@ -2,10 +2,15 @@
   "name": "my-portfolio",
   "version": "0.1.0",
   "private": true,
+  "workspaces": ["tiny-apartment"],
   "scripts": {
+    "build:game": "npm run build --workspace=pocket-flat -- --site",
+    "predev": "npm run build:game",
     "dev": "next dev",
+    "prebuild": "npm run build:game",
     "build": "next build",
     "start": "next start",
+    "test": "npm test --workspace=pocket-flat",
     "lint": "eslint"
   },
   "dependencies": {

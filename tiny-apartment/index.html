@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#22304b" />
+    <title>Pocket Flat · Apil's apartment</title>
+    <meta
+      name="description"
+      content="Explore Apil’s apartment in miniature. Climb the furniture, drive two toy cars and find all 12 stars in this 3D browser game."
+    />
+    <link rel="canonical" href="https://apil.live/game/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2L20 11 30 12 23 19 25 29 16 24 7 29 9 19 2 12 12 11Z' fill='%23ffca45' stroke='%23202b44' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 15v3m6-3v3' stroke='%23202b44' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas
+        id="view"
+        aria-label="Explore Apil’s apartment in miniature. Press Escape for controls."
+        tabindex="0"
+      ></canvas>
+      <div id="hud">
+        <div id="where" class="hudrow">
+          <button id="location" title="Open room map (M)">
+            <i data-lucide="map-pin"></i><span id="place">Hall</span>
+          </button>
+          <button id="score" title="Find the gold stars">
+            <i data-lucide="star" class="star"></i><span id="count">0 / 12</span>
+          </button>
+        </div>
+        <div id="tools" class="hudrow">
+          <button id="map" title="Apartment map (M)" aria-label="Open map"><i data-lucide="map"></i></button>
+          <button id="sound" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+            <i data-lucide="volume-2"></i>
+          </button>
+          <button id="pause" title="Pause and controls (Esc)" aria-label="Pause and controls">
+            <i data-lucide="pause" fill="currentColor"></i>
+          </button>
+        </div>
+        <div id="status" role="status" hidden></div>
+        <div id="prompts">
+          <button id="use" hidden><kbd>E</kbd> <span></span></button>
+          <button id="climb" hidden><kbd>C</kbd> <span></span></button>
+        </div>
+        <div id="help"></div>
+        <div id="touch">
+          <div id="stick"><div id="thumb"></div></div>
+          <button id="jump"><i data-lucide="arrow-big-up" fill="currentColor"></i> Jump</button>
+        </div>
+      </div>
+      <div id="atlas" hidden>
+        <button id="back" aria-label="Close map"><i data-lucide="arrow-left"></i>Back</button>
+        <section>
+          <h1>Room map</h1>
+          <p>Pick a room to travel there.</p>
+          <div id="rooms"></div>
+        </section>
+      </div>
+      <div id="modal" hidden>
+        <section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+          <h1 id="heading">Pocket Flat</h1>
+          <p id="goal"></p>
+          <div id="controls">
+            <div>
+              <span><kbd>WASD</kbd> or <kbd>↑ ← ↓ →</kbd></span
+              >Move / drive
+            </div>
+            <div><span>Drag &amp; scroll</span>Look / zoom</div>
+            <div>
+              <span><kbd>Space</kbd></span
+              >Jump / brake
+            </div>
+            <div>
+              <span><kbd>C</kbd></span
+              >Climb a nearby edge
+            </div>
+            <div>
+              <span><kbd>E</kbd></span
+              >Use / drive / exit
+            </div>
+            <div>
+              <span><kbd>Shift</kbd></span
+              >Run
+            </div>
+            <div>
+              <span><kbd>F</kbd></span
+              >Call a car
+            </div>
+            <div>
+              <span><kbd>M</kbd></span
+              >Map &amp; travel
+            </div>
+          </div>
+          <p id="touchTips">
+            Use the stick to walk or steer. Drag the scene to look around. Approach an edge to climb, or a toy
+            car to drive. Tap the map to travel.
+          </p>
+          <button id="resume">Keep playing <i data-lucide="play" fill="currentColor"></i></button>
+          <div class="row">
+            <button id="call">Call a car</button><button id="travel">Room map</button
+            ><button id="reset">Reset hunt</button>
+          </div>
+        </section>
+      </div>
+      <div id="error" hidden>Enable WebGL in your browser to play Pocket Flat.</div>
+    </main>
+    <script>
+      /*GAME*/
+    </script>
+  </body>
+</html>

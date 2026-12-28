@@ -9,7 +9,12 @@ const nextConfig: NextConfig = {
         basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
         trailingSlash: true,
       }
-    : { cacheComponents: true, partialPrefetching: true }),
+    : {
+        cacheComponents: true,
+        partialPrefetching: true,
+        // GitHub Pages serves directory indexes automatically.
+        rewrites: async () => [{ source: "/game", destination: "/game/index.html" }],
+      }),
 };
 
 export default nextConfig;

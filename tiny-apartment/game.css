@@ -1,0 +1,491 @@
+@font-face {
+  font-family: "Fredoka";
+  font-weight: 300 700;
+  src: url(data:font/woff2;base64,FONT_DATA) format("woff2");
+}
+:root {
+  --ink: #202b44;
+  --paper: #fffbef;
+  --gold: #ffca45;
+  --gap: clamp(14px, 2.6vw, 36px);
+  --top: max(env(safe-area-inset-top), var(--gap));
+  --bottom: max(env(safe-area-inset-bottom), var(--gap));
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #b7dfeb;
+  color: var(--ink);
+  font:
+    500 18px/1.2 Fredoka,
+    sans-serif;
+  user-select: none;
+  overscroll-behavior: none;
+}
+main,
+#view,
+#atlas,
+#modal,
+#hud {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#hud,
+#atlas {
+  pointer-events: none;
+}
+button,
+#stick,
+#atlas section {
+  pointer-events: auto;
+}
+#view {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+#view:active {
+  cursor: grabbing;
+}
+button,
+.panel,
+#atlas section {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow:
+    0 4px 0 var(--ink),
+    0 7px 15px #2b1f3426;
+}
+button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  height: 48px;
+  font:
+    600 19px/1 Fredoka,
+    sans-serif;
+  transition:
+    transform 0.12s,
+    background 0.12s;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+button svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.5;
+}
+button:focus-visible {
+  outline: 4px solid #1882bd;
+  outline-offset: 5px;
+}
+@media (hover: hover) {
+  button:hover {
+    background: #ffe193 !important;
+    transform: translateY(-2px);
+  }
+}
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.hudrow {
+  position: absolute;
+  top: var(--top);
+  display: flex;
+  gap: 12px;
+}
+#where {
+  left: var(--gap);
+}
+#tools {
+  right: var(--gap);
+}
+#tools button {
+  width: 48px;
+  padding: 0;
+}
+#location svg {
+  fill: #ff7e60;
+}
+#location svg circle {
+  fill: var(--paper);
+}
+#score {
+  font-variant-numeric: tabular-nums;
+}
+.star {
+  fill: #ffcc25;
+  stroke: #9d5608;
+  stroke-width: 1.9;
+  filter: drop-shadow(0 2px #da8624);
+  transform: rotate(-10deg);
+}
+#score svg {
+  width: 27px;
+  height: 27px;
+}
+#help,
+#prompts,
+#status {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#help,
+#status {
+  bottom: var(--bottom);
+  padding: 10px 17px;
+  border-radius: 16px;
+  background: #19223bed;
+  color: white;
+  font-size: 16px;
+  box-shadow: 0 4px 14px #1c15262e;
+}
+#help {
+  gap: 20px;
+}
+#help span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+#help svg {
+  height: 19px;
+  width: 19px;
+}
+#prompts {
+  bottom: calc(var(--bottom) + 70px);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#prompts button,
+#resume,
+#jump {
+  background: var(--gold);
+}
+#prompts button {
+  height: 46px;
+  border-radius: 16px;
+  padding: 0 15px 0 9px;
+}
+#status {
+  bottom: auto;
+  top: calc(var(--top) + 68px);
+  text-align: center;
+  pointer-events: none;
+}
+kbd {
+  font:
+    600 14px/1 Fredoka,
+    sans-serif;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 4px 6px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 2px 0 #a8afc0;
+}
+#prompts kbd {
+  font-size: 17px;
+  background: var(--ink);
+  color: white;
+  min-width: 27px;
+  box-shadow: 0 2px 0 #a96a19;
+}
+#modal {
+  background: #19233e80;
+  backdrop-filter: blur(7px);
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  padding: 20px;
+  overflow: auto;
+}
+.panel {
+  padding: 26px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  border-radius: 27px;
+}
+h1 {
+  font-size: 39px;
+  line-height: 1.05;
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+p {
+  font-size: 17px;
+  margin: 0;
+  line-height: 1.35;
+  font-weight: 450;
+}
+#controls {
+  display: grid;
+  gap: 9px;
+  margin: 20px 0;
+  font-size: 16px;
+}
+#controls div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#controls kbd {
+  background: #e8e5d8;
+}
+#resume {
+  width: 100%;
+  margin: 18px 0 15px;
+}
+.row {
+  display: flex;
+  gap: 9px;
+}
+.row button {
+  flex: auto;
+  padding: 0 6px;
+  font-size: 15px;
+  height: 38px;
+  border-width: 2px;
+  border-radius: 12px;
+  box-shadow: 0 2px var(--ink);
+}
+#atlas section {
+  position: absolute;
+  left: var(--gap);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 244px;
+  padding: 18px;
+}
+#atlas h1 {
+  font-size: 30px;
+}
+#atlas p {
+  font-size: 16px;
+}
+#back {
+  position: absolute;
+  left: var(--gap);
+  top: var(--top);
+}
+#rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 15px;
+}
+#rooms button {
+  border: 0;
+  box-shadow: none;
+  background: #ece8d9;
+  justify-content: space-between;
+  border-radius: 12px;
+  font-size: 17px;
+  padding: 0 11px;
+  height: 41px;
+}
+#rooms button.current {
+  background: #b2e4dc;
+}
+#rooms span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#rooms svg {
+  width: 18px;
+  height: 18px;
+}
+#touch,
+#touchTips {
+  display: none;
+}
+#error {
+  padding: 15vh 10vw;
+  font-size: 28px;
+  text-align: center;
+}
+@media (max-height: 590px), (max-width: 760px) {
+  :root {
+    --gap: 12px;
+  }
+  button {
+    height: 41px;
+    font-size: 16px;
+    border-radius: 15px;
+    padding: 0 10px;
+    gap: 5px;
+    border-width: 2.5px;
+    box-shadow: 0 3px var(--ink);
+  }
+  button svg,
+  #score svg {
+    width: 20px;
+    height: 20px;
+  }
+  #tools button {
+    width: 41px;
+  }
+  .hudrow {
+    gap: 6px;
+  }
+  #help {
+    font-size: 14px;
+    gap: 10px;
+  }
+  #prompts button {
+    font-size: 16px;
+    height: 40px;
+  }
+  #atlas section {
+    width: 190px;
+    padding: 12px;
+    top: auto;
+    bottom: 12px;
+    transform: none;
+  }
+  #atlas p {
+    display: none;
+  }
+  #rooms {
+    margin: 0;
+    gap: 4px;
+  }
+  #rooms button {
+    height: 34px;
+    font-size: 15px;
+  }
+  #atlas h1 {
+    font-size: 22px;
+  }
+  #status {
+    top: calc(var(--top) + 52px);
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  #atlas section {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: var(--bottom);
+  }
+  #rooms {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #help span:nth-child(n + 3) {
+    display: none;
+  }
+  .panel {
+    padding: 17px;
+  }
+}
+@media (max-height: 380px) {
+  #atlas h1 {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  #location svg {
+    display: none;
+  }
+  #location {
+    padding: 0 5px;
+  }
+  #score {
+    padding: 0 5px;
+  }
+  .hudrow {
+    gap: 4px;
+  }
+}
+@media (pointer: coarse) {
+  #help,
+  #controls,
+  #prompts kbd {
+    display: none;
+  }
+  #touch,
+  #touchTips {
+    display: block;
+  }
+  #touchTips {
+    margin-top: 14px;
+  }
+  #stick {
+    position: absolute;
+    width: 114px;
+    height: 114px;
+    border: 3px solid #fffbe7ca;
+    border-radius: 50%;
+    background: #19233e55;
+    bottom: var(--bottom);
+    left: max(21px, env(safe-area-inset-left));
+    touch-action: none;
+    box-shadow: 0 3px 0 #202b444d;
+  }
+  #thumb {
+    position: absolute;
+    top: 28px;
+    left: 28px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: 0 3px 0 #202b44a6;
+  }
+  #jump,
+  #prompts {
+    position: absolute;
+    bottom: calc(var(--bottom) + 4px);
+    right: max(21px, env(safe-area-inset-right));
+  }
+  #prompts {
+    bottom: calc(var(--bottom) + 66px);
+    left: auto;
+    transform: none;
+    align-items: flex-end;
+    flex-direction: column;
+  }
+  #prompts button {
+    padding: 0 12px;
+  }
+  #jump {
+    height: 50px;
+    min-width: 98px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}

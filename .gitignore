@@ -19,6 +19,7 @@
 
 # production
 /build
+/public/game/index.html
 
 # misc
 .DS_Store
