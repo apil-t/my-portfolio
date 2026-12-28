@@ -1,4 +1,4 @@
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Gamepad2 } from "lucide-react";
 import { About, Contact } from "@/components/about-contact";
 import { AltitudeRail } from "@/components/altitude-rail";
 import { Experience } from "@/components/experience";
@@ -27,6 +27,16 @@ export default function Home() {
           {navigation.map(({ id, label }) => (
             <a key={id} href={`#${id}`} data-nav={id}>{label}</a>
           ))}
+          <a
+            className="game-link"
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/game/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Play Pocket Flat (opens in a new tab)"
+            title="Play Pocket Flat"
+          >
+            <Gamepad2 size={21} aria-hidden="true" />
+          </a>
         </nav>
       </header>
       <AltitudeRail sections={[{ id: "top", label: "Start" }, ...navigation]} />

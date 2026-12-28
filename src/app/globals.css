@@ -236,6 +236,7 @@ main,
 
 .site-nav {
   display: flex;
+  align-items: center;
   gap: clamp(12px, 3vw, 36px);
 }
 
@@ -250,7 +251,15 @@ main,
   transition: color 0.2s;
 }
 
-.site-nav a::after {
+.site-nav .game-link {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 40px;
+  margin-inline: -8px;
+}
+
+.site-nav [data-nav]::after {
   content: "";
   position: absolute;
   left: 0;
@@ -282,6 +291,27 @@ main,
   .site-nav a {
     font-size: 0.6875rem;
     letter-spacing: 0.06em;
+  }
+}
+
+@media (max-width: 390px) {
+  .site-header {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+
+  .site-mark {
+    padding-inline: 5px;
+  }
+
+  .site-nav {
+    gap: 8px;
+  }
+
+  .site-nav a {
+    font-size: clamp(0.625rem, 2.9vw, 0.6875rem);
+    font-stretch: 95%;
+    letter-spacing: 0.025em;
   }
 }
 

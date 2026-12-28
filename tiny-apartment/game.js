@@ -199,7 +199,7 @@ function run() {
     if (mode === "map" || next === "map") {
       const mapping = next === "map";
       for (const { g, cut } of room.walls) g.scale.y = mapping ? cut : 1;
-      room.uppers.visible = room.lintel.visible = room.skyline.visible = !mapping;
+      room.ceiling.visible = room.uppers.visible = room.lintel.visible = room.skyline.visible = !mapping;
       scene.fog = mapping ? null : fog;
       scene.background.setHex(mapping ? 0xafd9d8 : 0xb1dcf0);
       marker.visible = mapping;

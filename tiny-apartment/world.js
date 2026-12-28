@@ -6,6 +6,7 @@ import { decorate } from "./decor.js";
 export function buildWorld() {
   const scene = new T.Scene();
   const tile = 0.6;
+  const ceilingHeight = 2.64;
   const sunlight = new T.DirectionalLight(0xffedce, 2.29);
   sunlight.position.set(9, 5.9, 5.3);
   sunlight.target.position.set(2.1, 0, 3);
@@ -107,7 +108,7 @@ export function buildWorld() {
   function obstacle(...args) {
     obstacles.push(solid(...args));
   }
-  function wall(x, z, w, d, cut = 0.34, color = ivory, height = 2.64) {
+  function wall(x, z, w, d, cut = 0.34, color = ivory, height = ceilingHeight) {
     const g = group(world, x, 0, z);
     block(g, 0, height / 2, 0, w, height, d, color);
     block(g, 0, 0.05, 0, w + 0.012, 0.1, d + 0.012, sand);
@@ -179,6 +180,17 @@ export function buildWorld() {
   wall(3.88, -0.05, 0.76, 0.1, 0.52);
   const sliding = wall(3.05, -0.05, 0.9, 0.055, 0.46, aqua, 2.15);
   for (const x of [-0.44, 0.04, 0.44]) block(sliding, x, 1.08, 0, 0.028, 2.16, 0.08, linen);
+  // Stop at the balcony threshold (z = 0). The map lifts this whole group away.
+  const ceiling = group(world, 0, ceilingHeight, 0);
+  const plaster = new T.MeshStandardMaterial({ color: linen, emissive: 0xb1c5db, emissiveIntensity: 0.56 });
+  block(ceiling, 2.1, 0.05, 3.41, 4.4, 0.1, 6.82, plaster);
+  obstacle(2.1, 3.36, 4.2, 6.72, ceilingHeight + 0.1, ceilingHeight);
+  block(ceiling, 2.635, -0.245, -0.05, 1.73, 0.49, 0.1, ivory);
+  const diffuser = new T.MeshBasicMaterial({ color: 0xfff9e8 });
+  for (const [x, z] of [[2.1, 5.17], [2.97, 1.83], [0.86, 3.05], [0.81, 0.75]]) {
+    cylinder(ceiling, x, -0.018, z, 0.152, 0.036, sand);
+    cylinder(ceiling, x, -0.036, z, 0.132, 0.012, diffuser);
+  }
   const door = group(world, 1.2, 0, 6.71);
   block(door, 0, 1.07, 0, 0.9, 2.14, 0.046, walnut);
   block(door, -0.34, 0.99, -0.045, 0.045, 0.19, 0.055, gold, 0.015);
@@ -650,6 +662,7 @@ export function buildWorld() {
     scene,
     world,
     walls,
+    ceiling,
     lintel,
     obstacles,
     uppers,

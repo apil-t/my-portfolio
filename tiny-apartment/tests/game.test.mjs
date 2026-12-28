@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { Raycaster, Vector3 } from "three";
 import { buildWorld } from "../world.js";
 import { places, locations, roomAt } from "../toys.js";
 import {
@@ -40,6 +41,23 @@ const room = model();
 const boxes = room.obstacles;
 const dt = 1 / 120;
 const actor = (x, z, y = 0) => ({ x, y, z, grounded: true, vy: 0 });
+
+test("the ceiling covers every indoor room and leaves the balcony open", () => {
+  room.ceiling.updateWorldMatrix(true, true);
+  const ray = new Raycaster(new Vector3(), new Vector3(0, 1, 0));
+  for (const [name, [x, z]] of Object.entries(places)) {
+    ray.ray.origin.set(x, 1, z);
+    const covered = ray.intersectObject(room.ceiling).length > 0;
+    assert.equal(covered, name !== "Balcony", name);
+    assert.equal(free(boxes, x, z, 2.64), !covered, name);
+  }
+});
+
+test("a zoomed-out camera above the bookshelf stays below the ceiling", () => {
+  const eye = orbit(boxes, { x: 3.41, y: 1.84, z: 3.88 }, 0, 1.32, 1.5);
+  assert.ok(eye.y > 2.4 && eye.y < 2.64);
+});
+
 function move(p, x, z, seconds) {
   for (let i = 0; i < Math.round(seconds / dt); i++) {
     walkStep(p, boxes, x * dt, z * dt, dt);
